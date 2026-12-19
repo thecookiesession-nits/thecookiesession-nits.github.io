@@ -731,6 +731,38 @@ body[data-theme="midnight"] .chat-head{background:linear-gradient(140deg,#101736
   overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .thread-row time{color:var(--muted);font-size:11.5px;white-space:nowrap}
 .thread-row .unread-badge{margin-left:0;flex:0 0 auto}
+/* delivery radius + orders */
+.radius-msg{display:none;background:#fbe9ec;border:1px solid #e5a9b4;color:#6d1424;
+  border-radius:16px;padding:14px;margin-top:12px;font-size:14px;line-height:1.55}
+.radius-msg.show{display:block}
+.radius-msg b{display:block;margin-bottom:3px}
+.radius-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.radius-actions button{border:1.5px solid var(--gold);background:#fff;color:var(--brown);
+  border-radius:999px;padding:9px 14px;font-weight:900;font-size:13px;min-height:40px}
+.order-row{display:flex;gap:11px;align-items:center;width:100%;text-align:left;
+  background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:9px}
+.order-row.pending{border-color:var(--gold);background:#fdf3da;box-shadow:inset 0 0 0 1px var(--gold)}
+.order-row .grow{flex:1;min-width:0}
+.order-row b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order-row .prev{color:var(--muted);font-size:13px;display:block;margin-top:2px;line-height:1.45}
+.order-row .amt{font-weight:900;color:var(--brown);white-space:nowrap;text-align:right}
+.status-pill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11px;
+  font-weight:900;letter-spacing:.03em;margin-top:5px;background:#eee2cf;color:var(--brown)}
+.status-pill.pending{background:var(--gold);color:#2b1608}
+.status-pill.confirmed{background:#e9f4ec;color:var(--good)}
+.status-pill.done{background:var(--pine,#14532d);color:#fff}
+.status-pill.cancelled{background:#fbe9ec;color:var(--burgundy)}
+.order-detail{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.order-detail h4{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:22px;margin:0 0 4px}
+.order-lines{font-size:14px;line-height:1.6;color:var(--ink);margin:10px 0;white-space:pre-line;word-break:break-word}
+.order-actions{display:grid;gap:9px;margin-top:14px}
+.rider-box{background:var(--paper);border:1px dashed var(--gold);border-radius:18px;padding:15px;margin-top:16px}
+.rider-box h4{font-size:20px}
+.rider-box p{color:var(--muted);font-size:13.5px;line-height:1.55;margin:6px 0 0}
+.my-order{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;background:#fff}
+.my-order b{display:block}
+.my-order span{color:var(--muted);font-size:13px;line-height:1.5;display:block;margin-top:3px}
+.my-order a.btn{width:100%;margin-top:11px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}
   .lights,.loyalty::before,.bulk-card::before{animation:none!important}}
 </style>
@@ -914,9 +946,9 @@ body[data-theme="midnight"] .chat-head{background:linear-gradient(140deg,#101736
 
     <section class="card order-step">
       <h3>3. Pickup or delivery</h3>
-      <p class="step-hint">Delivery is via the Lalamove app from whichever of our two locations is nearer — <b>Metro Manila Hills, Rodriguez, Rizal</b> or <b>Empire Hilltop, Payatas B, Quezon City</b>. I-compute ang estimated fee gamit ang address mo bago mag-book; the actual fee is shouldered by the customer and is not included in the total.</p>
+      <p class="step-hint">Delivery is via the Lalamove app from whichever of our two locations is nearer — <b>Metro Manila Hills, Rodriguez, Rizal</b> or <b>Empire Hilltop, Payatas B, Quezon City</b>. I-compute ang estimated fee gamit ang address mo — <b>kasama ang estimate sa total na babayaran mo</b>, at ang exact fee ay iko-confirm namin bago i-book ang rider.</p>
       <div class="fulfill" role="group" aria-label="Pickup or delivery">
-        <button type="button" id="fulfill-delivery" class="sel" aria-pressed="true">Lalamove delivery<span>Fee c/o customer at actual rate</span></button>
+        <button type="button" id="fulfill-delivery" class="sel" aria-pressed="true">Lalamove delivery<span>Estimated fee included in your total</span></button>
         <button type="button" id="fulfill-pickup" aria-pressed="false">Pickup<span>No delivery fee</span></button>
       </div>
       <div id="address-wrap">
@@ -931,10 +963,11 @@ body[data-theme="midnight"] .chat-head{background:linear-gradient(140deg,#101736
         <div class="estimate-results" id="ord-estimate-results">
           <p class="estimate-empty">Wala pang estimate — i-compute gamit ang address mo, o pumili ng area sa baba.</p>
         </div>
+        <div class="radius-msg" id="ord-radius-msg" role="alert"></div>
         <div class="estimate-or">O pumili ng area</div>
         <label class="lbl" for="ord-area">Your delivery area</label>
         <select class="txt" id="ord-area"><option value="">Choose your area&hellip;</option></select>
-        <p class="estimate-note">Estimate lang ito base sa published motorcycle rates ni Lalamove (&#8369;49 base fare + &#8369;6/km sa unang 5 km, &#8369;5/km pagkatapos) at sa road distance papunta sa address mo. Exact fee will be confirmed before booking — final rate is set in the Lalamove app, at pwedeng mag-iba dahil sa traffic, demand, at tolls. Delivery fee is c/o customer at hindi kasama sa total.</p>
+        <p class="estimate-note">Estimate lang ito base sa published motorcycle rates ni Lalamove (&#8369;49 base fare + &#8369;6/km sa unang 5 km, &#8369;5/km pagkatapos) at sa road distance papunta sa address mo. Exact fee will be confirmed before booking — final rate is set in the Lalamove app, at pwedeng mag-iba dahil sa traffic, demand, at tolls. Kasama ang estimated fee sa total mo; exact fee will be confirmed before we book your rider, at ipapadala namin ang tracking link pag na-book na.</p>
       </div>
       <label class="lbl" for="ord-name">Your name</label>
       <input class="txt" id="ord-name" type="text" placeholder="Full name" autocomplete="name">
@@ -964,8 +997,8 @@ body[data-theme="midnight"] .chat-head{background:linear-gradient(140deg,#101736
       <div class="form-msg" id="order-msg" role="alert" style="margin-top:12px"></div>
       <button class="btn primary" id="place-order" type="button" style="width:100%;margin-top:14px">Place order</button>
       <div class="confirm-box hidden" id="order-confirm">
-        <h3>Almost done!</h3>
-        <p>Order reference <span class="order-ref" id="order-ref"></span>. Send this order to us so we can confirm your payment and prepare your cookies. On Messenger, paste the order details if the message box opens empty.</p>
+        <h3 id="order-confirm-title">Almost done!</h3>
+        <p><span id="order-confirm-text">Send this order to us so we can confirm your payment and prepare your cookies.</span> Order reference <span class="order-ref" id="order-ref"></span>. On Messenger, paste the order details if the message box opens empty.</p>
         <div class="confirm-actions">
           <a class="btn primary" id="send-messenger" href="https://m.me/TheCookieSession" target="_blank" rel="noopener">Send order via Messenger</a>
           <a class="btn ghost" id="send-sms" href="sms:+639760653618">Send order via text</a>
@@ -1078,6 +1111,7 @@ body[data-theme="midnight"] .chat-head{background:linear-gradient(140deg,#101736
         <div class="estimate-results" id="bulk-estimate-results">
           <p class="estimate-empty">Wala pang estimate — i-compute gamit ang address mo, o pumili ng area sa baba.</p>
         </div>
+        <div class="radius-msg" id="bulk-radius-msg" role="alert"></div>
         <div class="estimate-or">O pumili ng area</div>
         <label class="lbl" for="bulk-area">Delivery / venue area</label>
         <select class="txt" id="bulk-area"><option value="">Choose your area&hellip;</option></select>
@@ -1129,8 +1163,8 @@ body[data-theme="midnight"] .chat-head{background:linear-gradient(140deg,#101736
       <div class="form-msg" id="bulk-msg" role="alert" style="margin-top:14px"></div>
       <button class="btn gold" id="bulk-prepare" type="button" style="width:100%;margin-top:14px">Prepare bulk order</button>
       <div class="confirm-box hidden" id="bulk-confirm">
-        <h3>Ready to send!</h3>
-        <p>Bulk order reference <span class="order-ref" id="bulk-ref"></span>. Send it to us so we can confirm your payment, your date, and delivery details. On Messenger, paste the order details if the message box opens empty.</p>
+        <h3 id="bulk-confirm-title">Ready to send!</h3>
+        <p><span id="bulk-confirm-text">Send it to us so we can confirm your payment, your date, and delivery details.</span> Bulk order reference <span class="order-ref" id="bulk-ref"></span>. On Messenger, paste the order details if the message box opens empty.</p>
         <div class="confirm-actions">
           <a class="btn primary" id="bulk-send-messenger" href="https://m.me/TheCookieSession" target="_blank" rel="noopener">Send bulk order via Messenger</a>
           <a class="btn ghost" id="bulk-send-sms" href="sms:+639760653618">Send bulk order via text</a>
@@ -1187,6 +1221,13 @@ body[data-theme="midnight"] .chat-head{background:linear-gradient(140deg,#101736
     <section class="card hidden" id="history-card">
       <h2 style="font-size:24px">Recent activity</h2>
       <div id="history-list" style="margin-top:8px"></div>
+    </section>
+
+    <section class="card hidden" id="my-orders-card">
+      <h2 style="font-size:24px">My orders</h2>
+      <p style="color:var(--muted);margin:8px 0 0" id="my-orders-note">Dito mo makikita ang status ng orders mo at ang rider tracking link pag na-book na.</p>
+      <div id="my-orders-list"></div>
+      <button class="btn ghost" id="my-orders-refresh" type="button" style="width:100%;margin-top:14px">Refresh my orders</button>
     </section>
 
     <section class="card hidden" id="staff-card">
@@ -1453,6 +1494,22 @@ body[data-theme="midnight"] .chat-head{background:linear-gradient(140deg,#101736
         <div class="stat-box"><b id="stat-feedback">—</b><span>Feedback received</span></div>
       </div>
       <button class="btn ghost" id="analytics-refresh" type="button" style="width:100%;margin-top:14px">Refresh analytics</button>
+    </section>
+
+    <section class="card dash-card">
+      <h3>Delivery &amp; rider booking</h3>
+      <p class="dash-hint">Hanggang ilang kilometro mula sa pinakamalapit na location natin tayo tatanggap ng Lalamove delivery orders. Lampas dito, pickup o chat na lang ang io-offer ng page. Ang Lalamove API ay hindi pa connected — manual booking muna sa Lalamove app gamit ang copy details sa bawat order, tapos i-paste ang tracking link dito sa dashboard.</p>
+      <label class="lbl" for="dash-delivery-radius">Delivery radius (km)</label>
+      <input class="txt" id="dash-delivery-radius" type="number" min="1" max="100" step="1" inputmode="numeric">
+      <p class="dash-hint">Default: 30 km. Pindutin ang Save &amp; publish sa baba para maging live sa lahat ng bisita.</p>
+    </section>
+
+    <section class="card dash-card" id="orders-card">
+      <h3>Orders inbox<span class="unread-badge hidden" id="orders-badge"></span></h3>
+      <p class="dash-hint" id="orders-note">Chine-check ang orders&hellip;</p>
+      <div id="orders-list"></div>
+      <div id="order-detail" class="order-detail hidden"></div>
+      <button class="btn ghost" id="orders-refresh" type="button" style="width:100%;margin-top:14px">Refresh orders</button>
     </section>
 
     <section class="card dash-card" id="inbox-card">
@@ -2339,11 +2396,54 @@ function setupEstimator(cfg){
     });
   });
 }
+/* Delivery radius (km from the nearer dispatch point). Owner-editable
+   in the dashboard via site_settings; 30 km default. An address is
+   beyond the radius only when BOTH origins are farther than this. */
+var deliveryRadiusKm=30;
+function beyondRadius(est){
+  return !!est&&est.results.every(function(r){return r.km>deliveryRadiusKm});
+}
+function radiusWarningHTML(est,kind){
+  return '<b>Lampas ito sa delivery area namin.</b>'+
+    'Hanggang '+deliveryRadiusKm+' km lang mula sa pinakamalapit naming location '+
+    'ang delivery namin ngayon, at ang pinakamalapit sa iyo ay '+
+    est.best.km.toFixed(1)+' km. Pwede kang mag-pickup, o i-chat mo kami — '+
+    'baka may paraan kami para sa iyo.'+
+    '<span class="radius-actions">'+
+    (kind==="bulk"&&typeof bulkBooth!=="undefined"&&bulkBooth?"":
+      '<button type="button" data-radius-pickup="'+kind+'">Pickup na lang</button>')+
+    '<button type="button" data-radius-chat>Chat with TCS</button></span>';
+}
+function renderRadiusWarnings(){
+  var o=$("#ord-radius-msg"),b=$("#bulk-radius-msg");
+  if(o){
+    var showO=fulfillMode==="delivery"&&beyondRadius(deliveryEstimate.order);
+    o.innerHTML=showO?radiusWarningHTML(deliveryEstimate.order,"order"):"";
+    o.classList.toggle("show",!!showO);
+  }
+  if(b){
+    var showB=bulkFulfill==="delivery"&&beyondRadius(deliveryEstimate.bulk);
+    b.innerHTML=showB?radiusWarningHTML(deliveryEstimate.bulk,"bulk"):"";
+    b.classList.toggle("show",!!showB);
+  }
+}
+document.addEventListener("click",function(e){
+  var pk=e.target.closest("[data-radius-pickup]");
+  if(pk){
+    if(pk.dataset.radiusPickup==="bulk"){
+      var btn=$('#bulk-fulfill [data-bulk-fulfill="pickup"]');
+      if(btn&&!btn.disabled)btn.click();
+    }else setFulfill("pickup");
+    return;
+  }
+  if(e.target.closest("[data-radius-chat]")&&window.__tcsOpenChatPanel)
+    window.__tcsOpenChatPanel("member");
+});
 function estimateText(est){
   return "Lalamove from "+est.best.origin+" to "+est.area+
     " ("+est.best.km.toFixed(1)+" km) — estimated delivery fee ~"+peso(est.best.fee)+
     " ("+peso(est.best.base)+" base + "+peso(est.best.distanceCharge)+
-    " distance; c/o customer; exact fee confirmed before booking, final rate in the Lalamove app)";
+    " distance; estimate included in the total paid; exact fee confirmed before rider booking, final rate in the Lalamove app)";
 }
 
 /* ---------- Checkout ---------- */
@@ -2360,6 +2460,11 @@ function boxTotal(box){return BOXES[box.type].amount+boxExtra(box)}
 function cartTotal(){
   return cart.reduce(function(sum,box){return sum+boxTotal(box)},0);
 }
+function orderDeliveryFee(){
+  return fulfillMode==="delivery"&&deliveryEstimate.order?
+    deliveryEstimate.order.best.fee:0;
+}
+function orderGrandTotal(){return cartTotal()+orderDeliveryFee()}
 function hideConfirm(){$("#order-confirm").classList.add("hidden")}
 function addBox(typeIdx){
   var counts={};
@@ -2454,12 +2559,18 @@ function renderSummary(){
     }).join("");
     if(extra)rows+='<div class="summary-row"><span>S&rsquo;mores extra</span><b>'+peso(extra)+'</b></div>';
   }
+  if(cart.length)
+    rows+='<div class="summary-row"><span>Cookies subtotal</span><b>'+
+      peso(cartTotal())+'</b></div>';
   var est=deliveryEstimate.order;
   rows+='<div class="summary-row"><span>'+(fulfillMode==="delivery"?
-    (est?"Estimated delivery fee (from "+est.best.origin+", "+est.best.km.toFixed(1)+" km)":"Lalamove delivery fee"):"Pickup")+
+    (est?"Estimated delivery fee (from "+est.best.origin+", "+est.best.km.toFixed(1)+" km)":
+      "Lalamove delivery fee — i-compute muna ang estimate sa taas"):"Pickup")+
     '</span><b>'+(fulfillMode==="delivery"?
-    (est?"~"+peso(est.best.fee)+" c/o customer":"c/o customer"):peso(0))+'</b></div>';
-  var total=cartTotal(),method=paymentMethod(total);
+    (est?"~"+peso(est.best.fee):"estimate muna"):peso(0))+'</b></div>';
+  if(fulfillMode==="delivery"&&est)
+    rows+='<div class="summary-row"><span style="font-size:12.5px">Estimate lang ang delivery fee — exact fee iko-confirm namin bago i-book ang rider, at ipapadala ang tracking link pag na-book na.</span><b></b></div>';
+  var total=orderGrandTotal(),method=paymentMethod(total);
   rows+='<div class="summary-row total"><span>Total to pay'+
     (total?" via "+method.name:"")+'</span><b>'+peso(total)+'</b></div>';
   $("#order-summary").innerHTML=rows;
@@ -2478,6 +2589,7 @@ function renderSummary(){
   $("#ord-ref-label").textContent=(total?method.name:"Payment")+" reference number";
   $("#ord-gcash-ref").placeholder=
     "Reference no. from your "+(total?method.name:"payment")+" receipt";
+  renderRadiusWarnings();
 }
 function setFulfill(mode){
   fulfillMode=mode;
@@ -2519,12 +2631,16 @@ function buildOrderText(ref){
     lines.push("  "+flavorBreakdown(box));
   });
   lines.push("");
-  var method=paymentMethod(cartTotal());
-  lines.push("Total paid via "+method.detail+": "+peso(cartTotal()));
+  var method=paymentMethod(orderGrandTotal());
+  lines.push("Cookies subtotal: "+peso(cartTotal()));
+  if(fulfillMode==="delivery"&&deliveryEstimate.order)
+    lines.push("Estimated delivery fee: ~"+peso(orderDeliveryFee())+
+      " (exact fee confirmed before rider booking)");
+  lines.push("Total paid via "+method.detail+": "+peso(orderGrandTotal()));
   lines.push(method.name+" reference no.: "+$("#ord-gcash-ref").value.trim());
   lines.push(fulfillMode==="delivery"?
     "Delivery: "+(deliveryEstimate.order?estimateText(deliveryEstimate.order):
-      "Lalamove (fee c/o customer at actual rate)"):"Pickup");
+      "Lalamove (exact fee confirmed before rider booking)"):"Pickup");
   if(fulfillMode==="delivery")lines.push("Address: "+$("#ord-address").value.trim());
   lines.push("Name: "+$("#ord-name").value.trim());
   lines.push("Mobile: "+$("#ord-mobile").value.trim());
@@ -2536,7 +2652,33 @@ function buildOrderText(ref){
     " ("+cart.length+" stamp"+(cart.length===1?"":"s")+" after payment confirmation)");
   return lines.join("\n");
 }
-$("#place-order").addEventListener("click",function(){
+/* ---------- Order submission (orders table) ----------
+   Insert-only for customers (staff read/update in the dashboard), so
+   no .select() after insert — guests cannot read the row back. The
+   client reference lives in details.ref. If the insert fails, the
+   Messenger/text/email backup below still carries the full order,
+   so an order is never lost silently. */
+function deliveryDetails(mode,address,est){
+  if(mode!=="delivery")return {mode:"pickup"};
+  return {mode:"delivery",address:address,
+    origin:est?est.best.origin:null,
+    origin_address:est?est.best.address:null,
+    distance_km:est?Math.round(est.best.km*10)/10:null,
+    estimate_fee:est?est.best.fee:null,
+    estimate_source:est?est.source:null,
+    estimate_area:est?est.area:null,
+    radius_km:deliveryRadiusKm,tracking_link:null};
+}
+async function submitOrder(payload){
+  if(!sb)return {ok:false,error:"no connection"};
+  try{
+    var res=await sb.from("orders").insert(payload);
+    if(res.error)return {ok:false,error:res.error.message||"insert failed"};
+    return {ok:true};
+  }catch(e){return {ok:false,error:String(e&&e.message||e)}}
+}
+var orderSubmittedSig="",bulkSubmittedSig="",orderSubmitRef="",bulkSubmitRef="";
+$("#place-order").addEventListener("click",async function(){
   var issues=[];
   if(!cart.length)issues.push("Add at least one box.");
   cart.forEach(function(box,bi){
@@ -2546,11 +2688,16 @@ $("#place-order").addEventListener("click",function(){
   });
   if(fulfillMode==="delivery"&&!$("#ord-address").value.trim())
     issues.push("Enter your delivery address.");
+  if(fulfillMode==="delivery"&&$("#ord-address").value.trim()&&!deliveryEstimate.order)
+    issues.push("I-compute muna ang delivery estimate (o pumili ng area) — kasama ito sa total na babayaran mo.");
+  if(fulfillMode==="delivery"&&beyondRadius(deliveryEstimate.order))
+    issues.push("Lampas ang address mo sa delivery area namin (hanggang "+
+      deliveryRadiusKm+" km). Pickup na lang, o i-chat mo kami.");
   if(!$("#ord-name").value.trim())issues.push("Enter your name.");
   if($("#ord-mobile").value.replace(/\D/g,"").length<10)
     issues.push("Enter a valid mobile number.");
   if($("#ord-gcash-ref").value.trim().length<6)
-    issues.push("Pay first using the QR shown ("+paymentMethod(cartTotal()).name+
+    issues.push("Pay first using the QR shown ("+paymentMethod(orderGrandTotal()).name+
       "), then enter the reference number.");
   if(issues.length){
     showMsg("#order-msg",issues.join(" "),"err");
@@ -2558,8 +2705,56 @@ $("#place-order").addEventListener("click",function(){
     return;
   }
   showMsg("#order-msg","");
-  var ref="TCS-ORD-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  var orderSig=JSON.stringify([cart,fulfillMode,$("#ord-address").value,
+    $("#ord-name").value,$("#ord-mobile").value,$("#ord-date").value,
+    $("#ord-notes").value,$("#ord-gcash-ref").value,orderGrandTotal(),
+    deliveryEstimate.order?deliveryEstimate.order.best:null]);
+  if(orderSig!==orderSubmittedSig||!orderSubmitRef)
+    orderSubmitRef="TCS-ORD-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  var ref=orderSubmitRef;
   lastOrderText=buildOrderText(ref);
+  var btn=this;
+  if(orderSubmittedSig!==orderSig){
+    btn.disabled=true;btn.textContent="Sending order…";
+    var est=deliveryEstimate.order;
+    var result=await submitOrder({
+      kind:"box",
+      member_code:profile?profile.member_code:null,
+      customer_name:$("#ord-name").value.trim(),
+      phone:$("#ord-mobile").value.trim(),
+      email:currentUser?currentUser.email:null,
+      details:{ref:ref,box_count:cart.length,
+        items:cart.map(function(box){return {
+          box:BOXES[box.type].name,size:BOXES[box.type].size,
+          flavors:flavorBreakdown(box),counts:box.counts,
+          amount:BOXES[box.type].amount,extra:boxExtra(box),
+          total:boxTotal(box)}}),
+        cookies_subtotal:cartTotal(),
+        delivery:deliveryDetails(fulfillMode,$("#ord-address").value.trim(),est),
+        preferred_date:$("#ord-date").value||null,
+        notes:$("#ord-notes").value.trim()||null,
+        stamps_added:false},
+      total:orderGrandTotal(),
+      payment_method:paymentMethod(orderGrandTotal()).detail,
+      payment_ref:$("#ord-gcash-ref").value.trim(),
+      status:"pending"});
+    btn.disabled=false;btn.textContent="Place order";
+    if(result.ok){
+      orderSubmittedSig=orderSig;
+      $("#order-confirm-title").textContent="Order received!";
+      $("#order-confirm-text").textContent=
+        "Natanggap na namin ang order mo dito sa page. Ive-verify muna ng staff ang payment mo, tapos ihahanda namin ang cookies mo"+
+        (fulfillMode==="delivery"?" at ibo-book ang rider — ipapadala namin ang tracking link pag na-book na":"")+
+        ". Kung gusto mo, pwede mo ring i-send ang kopya sa Messenger bilang backup.";
+      toast("Order received — salamat!");
+      if(window.__tcsLoadMyOrders)window.__tcsLoadMyOrders();
+    }else{
+      $("#order-confirm-title").textContent="I-send mo muna sa amin ang order";
+      $("#order-confirm-text").textContent=
+        "Hindi na-save ang order dito sa page ngayon, kaya i-send mo ito sa Messenger (o text/email) sa baba para hindi mawala — doon namin iko-confirm ang payment mo.";
+      showMsg("#order-msg","Hindi na-save ang order sa page — gamitin ang Messenger button sa baba para ma-send ito sa amin.","err");
+    }
+  }
   $("#order-ref").textContent=ref;
   $("#send-messenger").href="https://m.me/TheCookieSession?text="+encodeURIComponent(lastOrderText);
   $("#send-sms").href="sms:+639760653618?&body="+encodeURIComponent(lastOrderText);
@@ -2668,6 +2863,7 @@ function renderBulkEstimate(){
   }
   $("#bulk-tier-note").textContent=t.total?
     "Your order: "+t.total+" cookies \u2192 S'mores +"+peso(t.extra)+" each":"";
+  renderRadiusWarnings();
   var tier=t.total>=100?"large":(t.total>=50?"mid":"small");
   $$(".tier-row").forEach(function(row){
     row.classList.toggle("active",row.dataset.tier===tier)});
@@ -2739,13 +2935,18 @@ $("#bulk-smores").addEventListener("input",function(){renderBulkEstimate();hideB
 ["bulk-date","bulk-address","bulk-name","bulk-mobile","bulk-notes","bulk-booth-time","bulk-gcash-ref"].forEach(function(id){
   document.getElementById(id).addEventListener("input",hideBulkConfirm);
 });
-$("#bulk-prepare").addEventListener("click",function(){
+$("#bulk-prepare").addEventListener("click",async function(){
   var issues=[],t=bulkTotals();
   if(t.total<1)issues.push("Enter how many cookies you need in total.");
   if(bulkSmores()>t.total)issues.push("S'mores can't be more than your total cookies.");
   if(bulkFulfill==="delivery"&&!$("#bulk-address").value.trim())
     issues.push(bulkBooth?"Enter your venue / delivery address for the booth.":
       "Enter your delivery address.");
+  if(bulkFulfill==="delivery"&&beyondRadius(deliveryEstimate.bulk))
+    issues.push("Lampas ang address mo sa delivery area namin (hanggang "+
+      deliveryRadiusKm+" km). "+(bulkBooth?
+        "I-chat mo kami para pag-usapan ang venue logistics.":
+        "Pickup na lang, o i-chat mo kami."));
   if(!$("#bulk-name").value.trim())issues.push("Enter your name or company.");
   if($("#bulk-mobile").value.replace(/\D/g,"").length<10)
     issues.push("Enter a valid mobile number.");
@@ -2762,7 +2963,14 @@ $("#bulk-prepare").addEventListener("click",function(){
     return;
   }
   showMsg("#bulk-msg","");
-  var ref="TCS-BULK-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  var bulkSig=JSON.stringify([bulkOccasion,t,bulkBooth,bulkFulfill,bulkPayChoice,
+    $("#bulk-date").value,$("#bulk-address").value,$("#bulk-name").value,
+    $("#bulk-mobile").value,$("#bulk-notes").value,$("#bulk-booth-time").value,
+    $("#bulk-gcash-ref").value,
+    deliveryEstimate.bulk?deliveryEstimate.bulk.best:null]);
+  if(bulkSig!==bulkSubmittedSig||!bulkSubmitRef)
+    bulkSubmitRef="TCS-BULK-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  var ref=bulkSubmitRef;
   var lines=["The Cookie Session — bulk order "+ref,"",
     "For: "+bulkOccasion,
     "Cookies: "+t.total+" total"+
@@ -2799,7 +3007,7 @@ $("#bulk-prepare").addEventListener("click",function(){
   lines.push(bulkFulfill==="delivery"?
     (bulkBooth?"Delivery / booth setup: ":"Delivery: ")+
     (deliveryEstimate.bulk?estimateText(deliveryEstimate.bulk):
-      "Lalamove (fee c/o customer at actual rate)"):"Pickup");
+      "Lalamove (exact fee confirmed before rider booking)"):"Pickup");
   if(bulkFulfill==="delivery")lines.push((bulkBooth?"Venue address: ":"Address: ")+
     $("#bulk-address").value.trim());
   lines.push("Name / company: "+$("#bulk-name").value.trim());
@@ -2808,6 +3016,45 @@ $("#bulk-prepare").addEventListener("click",function(){
   if(notes)lines.push("Notes: "+notes);
   if(profile)lines.push("Loyalty member: "+profile.member_code);
   lastBulkText=lines.join("\n");
+  var bulkBtn=this;
+  if(bulkSubmittedSig!==bulkSig){
+    bulkBtn.disabled=true;bulkBtn.textContent="Sending bulk order…";
+    var bulkResult=await submitOrder({
+      kind:"bulk",
+      member_code:profile?profile.member_code:null,
+      customer_name:$("#bulk-name").value.trim(),
+      phone:$("#bulk-mobile").value.trim(),
+      email:currentUser?currentUser.email:null,
+      details:{ref:ref,occasion:bulkOccasion,cookies_total:t.total,
+        smores:t.smores,smores_extra_rate:t.extra,
+        base_total:t.base,smores_total:t.smoresTotal,
+        booth:bulkBooth,booth_rate:bulkBooth?BOOTH_RATE:0,
+        booth_time:bulkBooth?($("#bulk-booth-time").value||null):null,
+        bulk_total:t.grand,event_date:$("#bulk-date").value||null,
+        pay_choice:bulkPayChoice,due_now:t.dueNow,
+        reservation_fee:t.reserve,downpayment:t.dp,balance:t.balance,
+        delivery:deliveryDetails(bulkFulfill,$("#bulk-address").value.trim(),
+          deliveryEstimate.bulk),
+        notes:$("#bulk-notes").value.trim()||null},
+      total:t.grand,
+      payment_method:paymentMethod(t.dueNow).detail,
+      payment_ref:$("#bulk-gcash-ref").value.trim(),
+      status:"pending"});
+    bulkBtn.disabled=false;bulkBtn.textContent="Prepare bulk order";
+    if(bulkResult.ok){
+      bulkSubmittedSig=bulkSig;
+      $("#bulk-confirm-title").textContent="Bulk order received!";
+      $("#bulk-confirm-text").textContent=
+        "Natanggap na namin ang bulk order mo dito sa page. Ive-verify muna ng staff ang payment mo at ang date, tapos magre-reply kami para sa confirmation. Kung gusto mo, pwede mo ring i-send ang kopya sa Messenger bilang backup.";
+      toast("Bulk order received — salamat!");
+      if(window.__tcsLoadMyOrders)window.__tcsLoadMyOrders();
+    }else{
+      $("#bulk-confirm-title").textContent="I-send mo muna sa amin ang bulk order";
+      $("#bulk-confirm-text").textContent=
+        "Hindi na-save ang bulk order dito sa page ngayon, kaya i-send mo ito sa Messenger (o text/email) sa baba para hindi mawala — doon namin iko-confirm ang payment at date mo.";
+      showMsg("#bulk-msg","Hindi na-save ang bulk order sa page — gamitin ang Messenger button sa baba para ma-send ito sa amin.","err");
+    }
+  }
   $("#bulk-ref").textContent=ref;
   $("#bulk-send-messenger").href="https://m.me/TheCookieSession?text="+
     encodeURIComponent(lastBulkText);
@@ -2874,6 +3121,7 @@ function defaults(){
       {name:"Box of 8",amount:449,visible:true},
       {name:"Box of 12",amount:649,visible:true}]},
     loyaltyEnabled:true,
+    deliveryRadiusKm:30,
     wifi:{network:"",password:""},
     reviewLink:"",
     socials:{facebook:"https://www.facebook.com/TheCookieSession",
@@ -2898,6 +3146,8 @@ function mergeSettings(raw){
       if(typeof r.visible==="boolean")b.visible=r.visible;});
   }
   if(typeof raw.loyaltyEnabled==="boolean")d.loyaltyEnabled=raw.loyaltyEnabled;
+  if(isFinite(raw.deliveryRadiusKm)&&raw.deliveryRadiusKm>=1&&raw.deliveryRadiusKm<=100)
+    d.deliveryRadiusKm=Math.round(raw.deliveryRadiusKm);
   if(raw.wifi){d.wifi.network=String(raw.wifi.network||"");d.wifi.password=String(raw.wifi.password||"")}
   if(typeof raw.reviewLink==="string")d.reviewLink=raw.reviewLink.trim();
   if(raw.socials)["facebook","messenger","instagram","tiktok","youtube"].forEach(function(k){
@@ -2932,12 +3182,14 @@ function applySettings(){
     BOXES[i].price="\u20B1"+b.amount.toLocaleString("en-PH");
     BOXES[i].visible=b.visible;});
   SMORES_EXTRA=S.menu.smoresExtra;
+  if(typeof deliveryRadiusKm!=="undefined")deliveryRadiusKm=S.deliveryRadiusKm;
   renderPopular();renderMenu();renderBoxChoices();renderCart();
   $$("[data-tile-section]").forEach(function(el){
     el.classList.toggle("hidden",!tileOn(el.dataset.tileSection))});
   var navMap={menu:"menu",rewards:"loyalty",play:"games"};
   $$(".bottom-nav button[data-go]").forEach(function(b){
     if(navMap[b.dataset.go])b.classList.toggle("hidden",!tileOn(navMap[b.dataset.go]))});
+  if(typeof renderRadiusWarnings==="function")renderRadiusWarnings();
   renderQuickTiles();renderWifi();renderReview();renderSocials();renderContact();
   renderPreview();syncDashboardControls();
 }
@@ -3038,6 +3290,7 @@ function fillDashboard(){
     document.querySelector('[data-box-price="'+i+'"]').value=b.amount;
     document.querySelector('[data-box-visible="'+i+'"]').checked=b.visible;});
   $("#dash-smores-extra").value=S.menu.smoresExtra;
+  $("#dash-delivery-radius").value=S.deliveryRadiusKm;
   $("#dash-wifi-network").value=S.wifi.network;
   $("#dash-wifi-password").value=S.wifi.password;
   $("#dash-review-link").value=S.reviewLink;
@@ -3068,6 +3321,9 @@ document.addEventListener("input",function(e){
     case "dash-smores-extra":
       var sv=parseInt(el.value,10);
       if(sv>=0){S.menu.smoresExtra=sv;applySettings()}break;
+    case "dash-delivery-radius":
+      var rv=parseInt(el.value,10);
+      if(rv>=1&&rv<=100){S.deliveryRadiusKm=rv;applySettings()}break;
     case "dash-wifi-network":S.wifi.network=el.value;applySettings();break;
     case "dash-wifi-password":S.wifi.password=el.value;applySettings();break;
     case "dash-review-link":S.reviewLink=el.value.trim();applySettings();break;
@@ -3128,6 +3384,7 @@ $("#dash-save").addEventListener("click",async function(){
   ["facebook","messenger","instagram","tiktok","youtube"].forEach(function(k){
     if(S.socials[k]&&!validUrl(S.socials[k]))bad.push(k+" link")});
   S.menu.boxes.forEach(function(b){if(!b.name.trim()||!(b.amount>0))bad.push("menu box")});
+  if(!(S.deliveryRadiusKm>=1&&S.deliveryRadiusKm<=100))bad.push("delivery radius (1–100 km)");
   if(bad.length){
     showMsg("#dash-msg","Paki-check muna: "+bad.join(", ")+
       ". Ang links ay dapat buong URL na nagsisimula sa https://","err");return;
@@ -3268,7 +3525,7 @@ window.__tcsLogEvent("page_open");
         {label:"Plan a bulk order",view:"bulk"});return;
     }
     if(has(q,["deliver","lalamove","shipping","padala","pickup","pick up","saan","location","address","fee","layo","malayo"])){
-      reply("Delivery ay via <b>Lalamove</b> — ang fee ay c/o customer sa actual rate, at may <b>estimate kang makikita sa checkout dito sa page bago mag-book</b>. Pwede ring <b>pickup</b> sa Metro Manila Hills, Rodriguez, Rizal o sa Empire Hilltop, Payatas B, Quezon City.",
+      reply("Delivery ay via <b>Lalamove</b> — may <b>estimated fee sa checkout dito sa page, kasama na ito sa total na babayaran mo</b>, at ang exact fee ay iko-confirm namin bago i-book ang rider. Pag na-book na, ipapadala namin ang <b>tracking link</b> mo. Pwede ring <b>pickup</b> sa Metro Manila Hills, Rodriguez, Rizal o sa Empire Hilltop, Payatas B, Quezon City.",
         {label:"Order dito sa page",view:"order"});return;
     }
     if(has(q,["stamp","loyalty","reward","free box","libre","member","join","card"])){
@@ -3374,7 +3631,7 @@ window.__tcsLogEvent("page_open");
     "faq-price":"Box of 4 ₱249 · Box of 6 ₱349 · Full Band (all 6 flavors) ₱379 · Box of 8 ₱449 · Box of 12 ₱649. S'mores is +₱15 per piece. You pick the flavors for every box!",
     "faq-order":"Order on our page (pick your box + flavors), pay first, then send your order here on Messenger so we can confirm. Or message us here directly with your box size, flavors, name, delivery address, and date.",
     "faq-flavors":"Ultimate Classic, Nutty Chocolate, Sea Salt Dark Chocolate, Cookie Oats, Red Velvet, and S'mores. Full Band is all 6 flavors in one box for ₱379.",
-    "faq-delivery":"Pay first — QR Ph for ₱499 and below, GCash for ₱500 and up; please send your payment reference. Delivery is via Lalamove, fee c/o customer at the actual rate (estimate shown at checkout before booking). Pickup: Metro Manila Hills, Rodriguez, Rizal or Empire Hilltop, Payatas B, Quezon City.",
+    "faq-delivery":"Pay first — QR Ph for ₱499 and below, GCash for ₱500 and up; please send your payment reference. Delivery is via Lalamove — the estimated fee is included in your checkout total, the exact fee is confirmed before we book your rider, and we send you the tracking link once booked. Pickup: Metro Manila Hills, Rodriguez, Rizal or Empire Hilltop, Payatas B, Quezon City.",
     "faq-loyalty":"1 stamp per box. Buy 5 boxes in total and your 6th order comes with a FREE Box of 4 (classic flavors). Join free with your email on our page.",
     "faq-bulk":"Bulk cookies are ₱55 each (S'mores surcharge depends on quantity). You can add a serving booth for ₱3,500 — 2–3 staff for 3 hours. For event packages, message us your date, venue, and guest count for a quote."
   };
@@ -3438,8 +3695,9 @@ window.__tcsLogEvent("page_open");
   }
   function staffBadges(){
     var total=staffThreads.reduce(function(s,t){return s+t.unread},0);
+    window.__tcsChatUnread=total;
     setBadge($("#inbox-badge"),total);
-    setBadge($("#nav-dash-badge"),total);
+    setBadge($("#nav-dash-badge"),total+(window.__tcsOrdersPending||0));
   }
 
   /* ---------- member side ---------- */
@@ -3727,6 +3985,386 @@ window.__tcsLogEvent("page_open");
     }
   };
   renderChatState();
+})();
+</script>
+<script>
+/* ===== Orders inbox (staff) + My orders (member) + rider booking =====
+   Orders land in the `orders` table from checkout (anyone may insert;
+   staff read/update here). Lalamove API is NOT connected yet — no
+   Partner Portal keys — so rider booking is manual for now: copy the
+   booking details into the Lalamove app, paste the tracking link
+   back here, and it is saved on the order and sent to the member's
+   chat thread. When API keys arrive, the same area is where the
+   one-tap auto-book will plug in. */
+(function(){
+  var orders=[],ordersReady=null,openOrderId=null,actionBusy=false;
+  var STATUS={
+    pending:"Pending — verify payment",
+    confirmed:"Confirmed",
+    done:"Done",
+    cancelled:"Cancelled"};
+  var STATUS_MEMBER={
+    pending:"Pending — vine-verify pa namin ang payment mo",
+    confirmed:"Confirmed — inihahanda na namin",
+    done:"Done — salamat!",
+    cancelled:"Cancelled"};
+  function details(o){return (o&&o.details&&typeof o.details==="object")?o.details:{}}
+  function orderRef(o){var d=details(o);
+    return d.ref||("TCS-"+String(o.id||"").slice(0,8).toUpperCase())}
+  function isDelivery(o){var d=details(o);
+    return !!(d.delivery&&d.delivery.mode==="delivery")}
+  function trackingLink(o){var d=details(o);
+    var link=d.tracking_link||(d.delivery&&d.delivery.tracking_link)||"";
+    return /^https:\/\/[^\s]+$/i.test(link)?link:""}
+  function fmtWhen(iso){
+    try{return new Date(iso).toLocaleString("en-PH",
+      {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return ""}
+  }
+  function itemsText(o){
+    var d=details(o);
+    if(o.kind==="bulk"){
+      var lines=[(d.cookies_total||"?")+" cookies total"+
+        (d.smores?" ("+d.smores+" S'mores)":"")];
+      if(d.occasion)lines.push("For: "+d.occasion);
+      if(d.booth)lines.push("Serving booth: yes ("+peso(d.booth_rate||3500)+
+        ", 2–3 staff, 3 hours)"+(d.booth_time?" — starts "+d.booth_time:""));
+      if(d.event_date)lines.push("Event date: "+fmtDate(d.event_date+"T00:00:00"));
+      lines.push("Bulk total: "+peso(d.bulk_total||o.total||0)+
+        " · Paid now: "+peso(d.due_now||0)+
+        " · Balance: "+peso(d.balance||0));
+      return lines.join("\n");
+    }
+    var items=Array.isArray(d.items)?d.items:[];
+    var out=items.map(function(it,i){
+      return "Box "+(i+1)+": "+(it.box||"Box")+" ("+peso(it.total||0)+")\n  "+
+        (it.flavors||"");
+    });
+    if(d.cookies_subtotal!=null)
+      out.push("Cookies subtotal: "+peso(d.cookies_subtotal));
+    return out.join("\n")||"Box order";
+  }
+  function deliveryText(o){
+    var d=details(o),del=d.delivery||{};
+    if(del.mode!=="delivery")return "Pickup";
+    var lines=["Lalamove delivery to: "+(del.address||"—")];
+    if(del.origin)lines.push("From: "+del.origin+
+      (del.distance_km!=null?" ("+del.distance_km+" km)":""));
+    if(del.estimate_fee!=null)
+      lines.push("Estimated fee (in total): ~"+peso(del.estimate_fee)+
+        " — exact fee confirmed before booking");
+    return lines.join("\n");
+  }
+  function orderHeadline(o){
+    var d=details(o);
+    return o.kind==="bulk"?
+      "Bulk · "+(d.cookies_total||"?")+" cookies"+(d.booth?" + booth":""):
+      (d.box_count||(Array.isArray(d.items)?d.items.length:"?"))+" box"+
+        ((d.box_count||0)===1?"":"es");
+  }
+  function updateOrdersBadge(){
+    var pending=orders.filter(function(o){return o.status==="pending"}).length;
+    window.__tcsOrdersPending=pending;
+    var badge=$("#orders-badge");
+    if(badge){badge.textContent=pending?String(pending):"";
+      badge.classList.toggle("hidden",!pending)}
+    var nav=$("#nav-dash-badge"),total=pending+(window.__tcsChatUnread||0);
+    if(nav){nav.textContent=total?String(total):"";
+      nav.classList.toggle("hidden",!total)}
+  }
+  function renderOrdersList(){
+    var list=$("#orders-list");
+    if(!orders.length){list.innerHTML="";updateOrdersBadge();return}
+    list.innerHTML=orders.map(function(o){
+      return '<button type="button" class="order-row'+
+        (o.status==="pending"?" pending":"")+'" data-order-id="'+esc(o.id)+'">'+
+        '<span class="grow"><b>'+esc(o.customer_name||"Customer")+' · '+
+        esc(orderHeadline(o))+'</b>'+
+        '<span class="prev">'+esc(orderRef(o))+' · '+fmtWhen(o.created_at)+
+        ' · '+(isDelivery(o)?"Delivery":"Pickup")+'</span>'+
+        '<span class="status-pill '+esc(o.status)+'">'+
+        esc(STATUS[o.status]||o.status)+'</span></span>'+
+        '<span class="amt">'+peso(Math.round(o.total||0))+'</span></button>';
+    }).join("");
+    updateOrdersBadge();
+  }
+  function findOrder(id){
+    return orders.filter(function(o){return String(o.id)===String(id)})[0]||null;
+  }
+  function bookingText(o){
+    var d=details(o),del=d.delivery||{};
+    return ["Lalamove booking — The Cookie Session "+orderRef(o),
+      "Pickup: "+(del.origin_address||del.origin||"The Cookie Session"),
+      "Drop-off: "+(del.address||""),
+      "Receiver: "+(o.customer_name||"")+" · "+(o.phone||""),
+      "Items: "+orderHeadline(o),
+      itemsText(o),
+      "Note: Cookies — please handle with care. Exact delivery fee to confirm in app."
+    ].join("\n");
+  }
+  function renderOrderDetail(){
+    var box=$("#order-detail"),o=findOrder(openOrderId);
+    if(!o){box.classList.add("hidden");box.innerHTML="";return}
+    var d=details(o),link=trackingLink(o);
+    var stampsPending=o.kind==="box"&&o.member_code&&
+      (d.box_count||0)>0&&!d.stamps_added&&
+      (o.status==="confirmed"||o.status==="done");
+    var actions="";
+    if(o.status==="pending")
+      actions+='<button type="button" class="btn primary" data-order-action="confirm">Confirm payment'+
+        (o.kind==="box"&&o.member_code?" + add stamps":"")+'</button>';
+    if(stampsPending)
+      actions+='<button type="button" class="btn gold" data-order-action="stamps">Add '+
+        d.box_count+' stamp'+(d.box_count===1?"":"s")+' for '+esc(o.member_code)+'</button>';
+    if(o.status==="confirmed")
+      actions+='<button type="button" class="btn primary" data-order-action="done">Mark done</button>';
+    if(o.status==="pending"||o.status==="confirmed")
+      actions+='<button type="button" class="btn ghost" data-order-action="cancel">Cancel order</button>';
+    var rider="";
+    if(isDelivery(o)&&(o.status==="confirmed"||o.status==="done")){
+      rider='<div class="rider-box"><h4>Book rider</h4>'+
+        '<p><b>Lalamove API hindi pa connected</b> — manual booking muna. '+
+        'I-copy ang booking details, i-paste sa Lalamove app, tapos i-paste dito ang tracking link. '+
+        (o.member_code?"Automatic itong mase-send sa member chat ng customer.":
+          "Guest order ito, kaya i-send ang tracking link sa customer via Messenger/text.")+'</p>'+
+        '<div class="order-actions">'+
+        '<button type="button" class="btn gold" data-order-action="copy-booking">Copy booking details for Lalamove app</button></div>'+
+        '<label class="lbl" for="tracking-input">Rider tracking link</label>'+
+        '<input class="txt" id="tracking-input" type="url" inputmode="url" '+
+        'placeholder="https://… tracking link mula sa Lalamove" value="'+esc(link)+'">'+
+        '<div class="order-actions">'+
+        '<button type="button" class="btn primary" data-order-action="save-tracking">'+
+        (link?"Update tracking link":"Save tracking link"+(o.member_code?" + send to member chat":""))+
+        '</button></div>'+
+        (link?'<p>Current: <a href="'+esc(link)+'" target="_blank" rel="noopener" style="font-weight:800">Open tracking link</a></p>':"")+
+        '</div>';
+    }else if(isDelivery(o)&&o.status==="pending"){
+      rider='<div class="rider-box"><h4>Book rider</h4>'+
+        '<p>I-confirm muna ang payment — pagkatapos, dito lalabas ang booking details at tracking link field. '+
+        'Lalamove API hindi pa connected, kaya manual booking muna sa app.</p></div>';
+    }
+    box.innerHTML=
+      '<h4>'+esc(o.customer_name||"Customer")+' · '+esc(orderRef(o))+'</h4>'+
+      '<span class="status-pill '+esc(o.status)+'">'+esc(STATUS[o.status]||o.status)+'</span>'+
+      '<div class="order-lines">'+esc(
+        orderHeadline(o)+"\n"+itemsText(o)+"\n"+deliveryText(o)+
+        (d.preferred_date?"\nPreferred date: "+fmtDate(d.preferred_date+"T00:00:00"):"")+
+        "\nTotal: "+peso(Math.round(o.total||0))+
+        "\nPayment: "+(o.payment_method||"—")+" · Ref: "+(o.payment_ref||"—")+
+        "\nMobile: "+(o.phone||"—")+
+        (o.email?"\nEmail: "+o.email:"")+
+        (o.member_code?"\nMember: "+o.member_code+
+          (d.stamps_added?" (stamps added)":""):"\nGuest order")+
+        (d.notes?"\nNotes: "+d.notes:"")+
+        "\nPlaced: "+fmtWhen(o.created_at))+'</div>'+
+      '<div class="form-msg" id="order-action-msg" role="status"></div>'+
+      (actions?'<div class="order-actions">'+actions+'</div>':"")+
+      rider+
+      '<div class="order-actions"><button type="button" class="btn ghost" data-order-action="close">Close details</button></div>';
+    box.classList.remove("hidden");
+  }
+  async function loadOrders(){
+    if(!sb||!isStaff)return;
+    var note=$("#orders-note");
+    try{
+      var res=await sb.from("orders").select("*")
+        .order("created_at",{ascending:false}).limit(100);
+      if(res.error)throw res.error;
+      ordersReady=true;orders=res.data||[];
+      renderOrdersList();renderOrderDetail();
+      var pending=orders.filter(function(o){return o.status==="pending"}).length;
+      note.textContent=orders.length?
+        "Pinakabago sa taas."+(pending?
+          " May "+pending+" pending na kailangang i-verify ang payment.":
+          " Walang pending ngayon.")+
+        " Pindutin ang isang order para sa detalye, payment confirmation, at rider booking.":
+        "Wala pang orders. Pag may nag-place ng order sa page, dito sila lalabas — pending muna hanggang ma-confirm mo ang payment.";
+    }catch(e){
+      ordersReady=false;orders=[];renderOrdersList();renderOrderDetail();
+      note.textContent="Hindi ma-load ang orders ngayon — i-check ang connection at pindutin ang Refresh orders. Ang orders ng customers ay sa Messenger pa rin dumarating bilang backup.";
+    }
+  }
+  window.__tcsLoadOrders=loadOrders;
+  async function updateOrder(o,patch,guardStatus){
+    var q=sb.from("orders").update(patch).eq("id",o.id);
+    if(guardStatus)q=q.eq("status",guardStatus);
+    var res=await q.select("*").maybeSingle();
+    if(res.error)throw res.error;
+    return res.data||null;
+  }
+  function mergeOrder(updated){
+    if(!updated)return;
+    for(var i=0;i<orders.length;i++)
+      if(String(orders[i].id)===String(updated.id)){orders[i]=updated;return}
+    orders.unshift(updated);
+  }
+  async function addStampsForOrder(o){
+    var d=details(o);
+    if(o.kind!=="box"||!o.member_code||!(d.box_count>0)||d.stamps_added)
+      return "";
+    var res=await sb.rpc("add_stamps",
+      {p_member_code:o.member_code,p_boxes:d.box_count});
+    if(res.error)throw res.error;
+    var nd=Object.assign({},d,{stamps_added:true});
+    try{
+      var updated=await updateOrder(o,{details:nd});
+      mergeOrder(updated||Object.assign({},o,{details:nd}));
+    }catch(e){
+      mergeOrder(Object.assign({},o,{details:nd}));
+    }
+    return " "+d.box_count+" stamp"+(d.box_count===1?"":"s")+
+      " added for "+o.member_code+".";
+  }
+  async function handleAction(action,btn){
+    var o=findOrder(openOrderId);if(!o||actionBusy)return;
+    if(action==="close"){openOrderId=null;renderOrderDetail();return}
+    if(action==="copy-booking"){
+      copyText(bookingText(o),"Booking details copied — i-paste sa Lalamove app");
+      return;
+    }
+    if(action==="cancel"&&btn.dataset.armed!=="1"){
+      btn.dataset.armed="1";btn.textContent="Tap again to cancel this order";
+      return;
+    }
+    actionBusy=true;btn.disabled=true;
+    var original=btn.textContent;btn.textContent="Working…";
+    try{
+      if(action==="confirm"){
+        var updated=await updateOrder(o,{status:"confirmed"},"pending");
+        if(!updated){
+          showMsg("#order-action-msg",
+            "Na-update na ang order na ito (hindi na pending) — ni-refresh ko ang listahan.","err");
+          await loadOrders();return;
+        }
+        mergeOrder(updated);o=updated;
+        var stampNote="";
+        try{stampNote=await addStampsForOrder(o)}
+        catch(e){stampNote=" Hindi pa na-add ang stamps — gamitin ang Add stamps button dito."}
+        renderOrdersList();renderOrderDetail();
+        showMsg("#order-action-msg","Payment confirmed."+stampNote+
+          (isDelivery(o)?" Pwede nang i-book ang rider sa baba.":""),"ok");
+        toast("Order confirmed");
+      }else if(action==="stamps"){
+        var note=await addStampsForOrder(o);
+        renderOrdersList();renderOrderDetail();
+        showMsg("#order-action-msg",note.trim()||"Stamps already added.","ok");
+        toast("Stamps added");
+      }else if(action==="done"){
+        var done=await updateOrder(o,{status:"done"},"confirmed");
+        if(done)mergeOrder(done);
+        renderOrdersList();renderOrderDetail();
+        showMsg("#order-action-msg","Marked done. Salamat!","ok");
+      }else if(action==="cancel"){
+        var cancelled=await updateOrder(o,{status:"cancelled"},o.status);
+        if(cancelled)mergeOrder(cancelled);
+        renderOrdersList();renderOrderDetail();
+        showMsg("#order-action-msg","Order cancelled.","ok");
+      }else if(action==="save-tracking"){
+        var input=$("#tracking-input"),link=input.value.trim();
+        if(!/^https:\/\/[^\s]+\.[^\s]+$/i.test(link)){
+          showMsg("#order-action-msg",
+            "I-paste ang buong tracking link mula sa Lalamove (nagsisimula sa https://).","err");
+          input.focus();return;
+        }
+        var d=details(o);
+        var nd=Object.assign({},d,{tracking_link:link,
+          rider_booked_at:new Date().toISOString()});
+        var saved=await updateOrder(o,{details:nd});
+        mergeOrder(saved||Object.assign({},o,{details:nd}));
+        var chatNote="";
+        if(o.member_code){
+          try{
+            var pr=await sb.from("profiles").select("id")
+              .eq("member_code",o.member_code).maybeSingle();
+            if(pr.error||!pr.data)throw new Error("member not found");
+            var mr=await sb.from("messages").insert({member_id:pr.data.id,
+              sender:"staff",
+              body:"Na-book na ang rider mo! Track here: "+link});
+            if(mr.error)throw mr.error;
+            chatNote=" Na-send na rin ito sa member chat ng customer.";
+          }catch(e){
+            chatNote=" Hindi na-send sa member chat — i-send mo na lang ang link via Messenger/text.";
+          }
+        }else{
+          chatNote=" Guest order ito — i-send ang link sa customer via Messenger/text.";
+        }
+        renderOrdersList();renderOrderDetail();
+        showMsg("#order-action-msg","Tracking link saved."+chatNote,"ok");
+        toast("Tracking link saved");
+      }
+    }catch(e){
+      renderOrdersList();renderOrderDetail();
+      showMsg("#order-action-msg",
+        "Hindi na-save ang update — i-check ang connection at subukan ulit.","err");
+    }finally{
+      actionBusy=false;
+      if(btn&&document.body.contains(btn)){
+        btn.disabled=false;btn.textContent=original;}
+    }
+  }
+  $("#orders-list").addEventListener("click",function(e){
+    var row=e.target.closest("[data-order-id]");if(!row)return;
+    openOrderId=row.dataset.orderId;renderOrderDetail();
+    $("#order-detail").scrollIntoView({behavior:"smooth",block:"nearest"});
+  });
+  $("#order-detail").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-order-action]");if(!btn)return;
+    handleAction(btn.dataset.orderAction,btn);
+  });
+  $("#orders-refresh").addEventListener("click",loadOrders);
+  document.addEventListener("click",function(e){
+    if(e.target.closest('[data-go="dashboard"]')&&isStaff)loadOrders();
+  });
+
+  /* ---------- member: My orders ---------- */
+  async function loadMyOrders(){
+    var card=$("#my-orders-card"),list=$("#my-orders-list"),
+        note=$("#my-orders-note");
+    if(!currentUser||!profile){card.classList.add("hidden");return}
+    card.classList.remove("hidden");
+    if(!sb){note.textContent="Hindi ma-load ang orders mo ngayon — subukan ulit mamaya.";return}
+    try{
+      var res=await sb.from("orders").select("*")
+        .eq("member_code",profile.member_code)
+        .order("created_at",{ascending:false}).limit(20);
+      if(res.error)throw res.error;
+      var mine=res.data||[];
+      if(!mine.length){
+        list.innerHTML="";
+        note.textContent="Wala ka pang orders na naka-link sa member card mo. Pag nag-order ka habang naka-sign in, dito lalabas ang status at tracking link.";
+        return;
+      }
+      note.textContent="Dito mo makikita ang status ng orders mo at ang rider tracking link pag na-book na.";
+      list.innerHTML=mine.map(function(o){
+        var link=trackingLink(o);
+        return '<div class="my-order"><b>'+esc(orderRef(o))+' · '+
+          esc(orderHeadline(o))+' · '+peso(Math.round(o.total||0))+'</b>'+
+          '<span>'+fmtWhen(o.created_at)+' · '+
+          (isDelivery(o)?"Lalamove delivery":"Pickup")+'</span>'+
+          '<span class="status-pill '+esc(o.status)+'">'+
+          esc(STATUS_MEMBER[o.status]||o.status)+'</span>'+
+          (link?'<a class="btn primary" href="'+esc(link)+
+            '" target="_blank" rel="noopener">Track your rider</a>':
+            (isDelivery(o)&&o.status==="confirmed"?
+              '<span>Na-confirm na ang order mo — ipapadala namin dito at sa chat ang tracking link pag na-book na ang rider.</span>':""))+
+          '</div>';
+      }).join("");
+    }catch(e){
+      list.innerHTML="";
+      note.textContent="Hindi ma-load ang orders mo ngayon — subukan ang Refresh, o i-chat mo kami para sa update sa order mo.";
+    }
+  }
+  window.__tcsLoadMyOrders=loadMyOrders;
+  $("#my-orders-refresh").addEventListener("click",loadMyOrders);
+
+  /* ---------- auth hook (chains the chat hook) ---------- */
+  var origStaffChanged=window.__tcsStaffChanged;
+  window.__tcsStaffChanged=function(staff){
+    if(origStaffChanged)origStaffChanged(staff);
+    if(staff)loadOrders();
+    loadMyOrders();
+  };
+  if(typeof isStaff!=="undefined"&&isStaff)loadOrders();
+  loadMyOrders();
 })();
 </script>
 <script>
