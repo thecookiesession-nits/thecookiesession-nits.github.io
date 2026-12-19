@@ -759,6 +759,13 @@ body[data-theme="midnight"] .chat-head{background:linear-gradient(140deg,#101736
 .rider-box{background:var(--paper);border:1px dashed var(--gold);border-radius:18px;padding:15px;margin-top:16px}
 .rider-box h4{font-size:20px}
 .rider-box p{color:var(--muted);font-size:13.5px;line-height:1.55;margin:6px 0 0}
+.sandbox-note{background:#fbe9ec;border:1px solid #e5a9b4;color:#6d1424!important;
+  border-radius:12px;padding:10px 12px;font-weight:800}
+.rider-status{background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:12px 13px;margin-top:12px;font-size:13.5px;line-height:1.6;color:var(--ink)}
+.rider-status b{color:var(--brown)}
+.manual-fallback{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.manual-fallback h5{font-size:15px;margin:0;color:var(--brown)}
 .my-order{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;background:#fff}
 .my-order b{display:block}
 .my-order span{color:var(--muted);font-size:13px;line-height:1.5;display:block;margin-top:3px}
@@ -946,9 +953,9 @@ body[data-theme="midnight"] .chat-head{background:linear-gradient(140deg,#101736
 
     <section class="card order-step">
       <h3>3. Pickup or delivery</h3>
-      <p class="step-hint">Delivery is via the Lalamove app from whichever of our two locations is nearer — <b>Metro Manila Hills, Rodriguez, Rizal</b> or <b>Empire Hilltop, Payatas B, Quezon City</b>. I-compute ang estimated fee gamit ang address mo — <b>kasama ang estimate sa total na babayaran mo</b>, at ang exact fee ay iko-confirm namin bago i-book ang rider.</p>
+      <p class="step-hint">Delivery is via Lalamove from whichever of our two locations gives the lower fee — <b>Metro Manila Hills, Rodriguez, Rizal</b> or <b>Empire Hilltop, Payatas B, Quezon City</b>. I-compute ang delivery fee gamit ang address mo — <b>kasama ito sa total na babayaran mo</b>.</p>
       <div class="fulfill" role="group" aria-label="Pickup or delivery">
-        <button type="button" id="fulfill-delivery" class="sel" aria-pressed="true">Lalamove delivery<span>Estimated fee included in your total</span></button>
+        <button type="button" id="fulfill-delivery" class="sel" aria-pressed="true">Lalamove delivery<span>Delivery fee included in your total</span></button>
         <button type="button" id="fulfill-pickup" aria-pressed="false">Pickup<span>No delivery fee</span></button>
       </div>
       <div id="address-wrap">
@@ -956,18 +963,18 @@ body[data-theme="midnight"] .chat-head{background:linear-gradient(140deg,#101736
         <textarea id="ord-address" placeholder="Complete address + landmark (street, barangay, city)" style="min-height:76px"></textarea>
       </div>
       <div class="delivery-estimate" id="ord-estimate-wrap">
-        <div class="estimate-head"><b>Estimated delivery fee</b><span>Lalamove motorcycle &middot; estimate only</span></div>
-        <p class="estimate-how">Ilagay ang complete delivery address sa taas, tapos i-tap ang compute — road distance mula sa dalawang location namin ang gagamitin, kaya mas malapit ito sa totoong fee bago ka mag-book.</p>
-        <button type="button" class="btn gold estimate-compute" id="ord-compute-estimate">Compute delivery estimate</button>
+        <div class="estimate-head"><b id="ord-estimate-title">Delivery fee (Lalamove)</b><span id="ord-estimate-tag">Lalamove motorcycle</span></div>
+        <p class="estimate-how">Ilagay ang complete delivery address sa taas, tapos i-tap ang compute — hihingi kami ng exact Lalamove quote mula sa dalawang location namin, at ang mas mababang fee ang gagamitin.</p>
+        <button type="button" class="btn gold estimate-compute" id="ord-compute-estimate">Compute delivery fee</button>
         <p class="estimate-status" id="ord-estimate-status" aria-live="polite"></p>
         <div class="estimate-results" id="ord-estimate-results">
-          <p class="estimate-empty">Wala pang estimate — i-compute gamit ang address mo, o pumili ng area sa baba.</p>
+          <p class="estimate-empty">Wala pang delivery fee — i-compute gamit ang address mo, o pumili ng area sa baba para sa estimate.</p>
         </div>
         <div class="radius-msg" id="ord-radius-msg" role="alert"></div>
         <div class="estimate-or">O pumili ng area</div>
         <label class="lbl" for="ord-area">Your delivery area</label>
         <select class="txt" id="ord-area"><option value="">Choose your area&hellip;</option></select>
-        <p class="estimate-note">Estimate lang ito base sa published motorcycle rates ni Lalamove (&#8369;49 base fare + &#8369;6/km sa unang 5 km, &#8369;5/km pagkatapos) at sa road distance papunta sa address mo. Exact fee will be confirmed before booking — final rate is set in the Lalamove app, at pwedeng mag-iba dahil sa traffic, demand, at tolls. Kasama ang estimated fee sa total mo; exact fee will be confirmed before we book your rider, at ipapadala namin ang tracking link pag na-book na.</p>
+        <p class="estimate-note" id="ord-estimate-note">Pag nakuha ang exact quote mula kay Lalamove, iyon ang delivery fee sa total mo. Kung hindi makuha ang exact quote (o area lang ang pinili mo), estimate ang gagamitin base sa published motorcycle rates ni Lalamove (&#8369;49 base fare + &#8369;6/km sa unang 5 km, &#8369;5/km pagkatapos) — malinaw itong lalagyan ng estimate label. Ipapadala namin ang tracking link pag na-book na ang rider.</p>
       </div>
       <label class="lbl" for="ord-name">Your name</label>
       <input class="txt" id="ord-name" type="text" placeholder="Full name" autocomplete="name">
@@ -1083,7 +1090,7 @@ body[data-theme="midnight"] .chat-head{background:linear-gradient(140deg,#101736
           <div class="summary-row"><span id="bulk-base-line">60 cookies &times; &#8369;55</span><strong id="bulk-base-total">&#8369;3,300</strong></div>
           <div class="summary-row"><span id="bulk-smores-line">S&rsquo;mores extra: 0 &times; +&#8369;10</span><strong id="bulk-smores-total">&#8369;0</strong></div>
           <div class="summary-row hidden" id="bulk-booth-row"><span>Serving booth (2&ndash;3 staff, 3 hrs)</span><strong id="bulk-booth-total">&#8369;3,500</strong></div>
-          <div class="summary-row hidden" id="bulk-delivery-row"><span id="bulk-delivery-line">Lalamove delivery (estimate, separate)</span><strong id="bulk-delivery-total"></strong></div>
+          <div class="summary-row hidden" id="bulk-delivery-row"><span id="bulk-delivery-line">Delivery fee (Lalamove, separate)</span><strong id="bulk-delivery-total"></strong></div>
           <div class="summary-row pay-row"><span>Reservation fee to hold your date</span><strong>&#8369;1,000</strong></div>
           <div class="summary-row"><span>50% downpayment to process</span><strong id="bulk-estimate-dp">&#8369;1,650</strong></div>
           <div class="summary-row"><span>Balance (1 day before / event day)</span><strong id="bulk-estimate-balance">&#8369;1,650</strong></div>
@@ -1104,18 +1111,18 @@ body[data-theme="midnight"] .chat-head{background:linear-gradient(140deg,#101736
         <textarea id="bulk-address" placeholder="Complete address + landmark (street, barangay, city)" style="min-height:76px"></textarea>
       </div>
       <div class="delivery-estimate" id="bulk-estimate-wrap">
-        <div class="estimate-head"><b>Estimated delivery fee</b><span>Lalamove motorcycle &middot; estimate only</span></div>
-        <p class="estimate-how">Ilagay ang complete delivery / venue address sa taas, tapos i-tap ang compute — road distance mula sa dalawang location namin ang gagamitin, kaya mas malapit ito sa totoong fee bago ka mag-book.</p>
-        <button type="button" class="btn gold estimate-compute" id="bulk-compute-estimate">Compute delivery estimate</button>
+        <div class="estimate-head"><b id="bulk-estimate-title">Delivery fee (Lalamove)</b><span id="bulk-estimate-tag">Lalamove motorcycle</span></div>
+        <p class="estimate-how">Ilagay ang complete delivery / venue address sa taas, tapos i-tap ang compute — hihingi kami ng exact Lalamove quote mula sa dalawang location namin, at ang mas mababang fee ang ipapakita.</p>
+        <button type="button" class="btn gold estimate-compute" id="bulk-compute-estimate">Compute delivery fee</button>
         <p class="estimate-status" id="bulk-estimate-status" aria-live="polite"></p>
         <div class="estimate-results" id="bulk-estimate-results">
-          <p class="estimate-empty">Wala pang estimate — i-compute gamit ang address mo, o pumili ng area sa baba.</p>
+          <p class="estimate-empty">Wala pang delivery fee — i-compute gamit ang address mo, o pumili ng area sa baba para sa estimate.</p>
         </div>
         <div class="radius-msg" id="bulk-radius-msg" role="alert"></div>
         <div class="estimate-or">O pumili ng area</div>
         <label class="lbl" for="bulk-area">Delivery / venue area</label>
         <select class="txt" id="bulk-area"><option value="">Choose your area&hellip;</option></select>
-        <p class="estimate-note">Estimate lang ito base sa published motorcycle rates ni Lalamove (&#8369;49 base fare + &#8369;6/km sa unang 5 km, &#8369;5/km pagkatapos) at sa road distance papunta sa address mo. Exact fee will be confirmed before booking — final rate is set in the Lalamove app, at pwedeng mag-iba dahil sa traffic, demand, at tolls. Delivery fee is charged separately. For booth setups, the vehicle and final delivery fee are confirmed with you.</p>
+        <p class="estimate-note" id="bulk-estimate-note">Pag nakuha ang exact quote mula kay Lalamove, iyon ang delivery fee na ipapakita. Kung hindi makuha ang exact quote (o area lang ang pinili mo), estimate ang gagamitin base sa published motorcycle rates ni Lalamove (&#8369;49 base fare + &#8369;6/km sa unang 5 km, &#8369;5/km pagkatapos) — malinaw itong lalagyan ng estimate label. Delivery fee is charged separately. For booth setups, the vehicle and final delivery fee are confirmed with you.</p>
       </div>
 
       <label class="lbl" for="bulk-name">Your name / company</label>
@@ -1498,7 +1505,7 @@ body[data-theme="midnight"] .chat-head{background:linear-gradient(140deg,#101736
 
     <section class="card dash-card">
       <h3>Delivery &amp; rider booking</h3>
-      <p class="dash-hint">Hanggang ilang kilometro mula sa pinakamalapit na location natin tayo tatanggap ng Lalamove delivery orders. Lampas dito, pickup o chat na lang ang io-offer ng page. Ang Lalamove API ay hindi pa connected — manual booking muna sa Lalamove app gamit ang copy details sa bawat order, tapos i-paste ang tracking link dito sa dashboard.</p>
+      <p class="dash-hint">Hanggang ilang kilometro mula sa pinakamalapit na location natin tayo tatanggap ng Lalamove delivery orders. Lampas dito, pickup o chat na lang ang io-offer ng page. Connected na ang Lalamove: exact quote ang kinukuha sa checkout pag kaya, at sa Orders inbox ay may one-tap na Book Lalamove rider para sa confirmed orders. May manual copy/paste fallback pa rin sa bawat order.</p>
       <label class="lbl" for="dash-delivery-radius">Delivery radius (km)</label>
       <input class="txt" id="dash-delivery-radius" type="number" min="1" max="100" step="1" inputmode="numeric">
       <p class="dash-hint">Default: 30 km. Pindutin ang Save &amp; publish sa baba para maging live sa lahat ng bisita.</p>
@@ -2206,23 +2213,25 @@ $("#fb-send").addEventListener("click",async function(){
 });
 
 
-/* ---------- Estimated Lalamove fee ----------
-   Two dispatch locations. Address-level estimate: the customer's
-   address is geocoded with OpenStreetMap Nominatim and the road
-   distance from both origins comes from the OSRM public router
-   (free, no API key). The 25-area picker stays as fallback, using
-   approximate road distance (straight-line to the area center x 1.3).
-   Fee uses Lalamove's published Manila motorcycle rate card
-   everywhere: base fare + per-km tiers below. Estimate only — the
-   exact fee is confirmed before booking, the final rate is set in
-   the Lalamove app, and it is c/o customer. */
+/* ---------- Lalamove delivery fee (exact quote + estimate fallback) ----------
+   Two dispatch locations. The customer's address is geocoded with
+   OpenStreetMap Nominatim, then an exact Lalamove quotation is
+   requested from BOTH origins through our Supabase Edge Function
+   bridge (the API keys live in backend secrets, never on this page);
+   both exact fees are shown and the cheaper one is used. If the
+   quote fails or the customer is offline, we fall back to an
+   estimate: road distance from both origins via the OSRM public
+   router priced on Lalamove's published Manila motorcycle rate
+   card, always labeled as an estimate. The 25-area picker also
+   stays as an estimate fallback (approximate road distance:
+   straight-line to the area center x 1.3). */
 /* Delivery points (owner's saved Lalamove pickup addresses, contact
    names/numbers removed). Empire geocoded to its exact address;
    the Metro Manila Hills address has no precise geocoder match, so
    it keeps the Metro Manila Hills Rd coordinates. */
 var DISPATCH=[
  {name:"Metro Manila Hills, Rodriguez, Rizal",
-  address:"Yunan\u2019s Crib, Rodriguez, Rizal, Philippines",
+  address:"Yunan's Crib, Rodriguez, Rizal, Philippines",
   lat:14.75862,lng:121.12908},
  {name:"Empire Hilltop, Payatas B, Quezon City",
   address:"Empire 8 Payatas, Empire Hilltop, Payatas B, Quezon City, 1119 Metro Manila, Philippines",
@@ -2270,11 +2279,14 @@ function lalamoveBreakdown(km){
 }
 function estimateResult(origin,km){
   var b=lalamoveBreakdown(km);
-  return {origin:origin.name,address:origin.address||"",km:km,base:b.base,distanceCharge:b.distance,fee:b.fee};
+  return {origin:origin.name,address:origin.address||"",
+    originLat:origin.lat,originLng:origin.lng,km:km,
+    base:b.base,distanceCharge:b.distance,fee:b.fee,feeType:"estimate"};
 }
 function finishEstimate(area,source,results){
   var best=results[0].fee<=results[1].fee?results[0]:results[1];
-  return {area:area,source:source,results:results,best:best};
+  return {area:area,source:source,results:results,best:best,
+    feeType:best.feeType||"estimate"};
 }
 function estimateForArea(area){
   var results=DISPATCH.map(function(origin){
@@ -2284,15 +2296,45 @@ function estimateForArea(area){
 }
 function renderEstimate(box,est){
   box.innerHTML=est.results.map(function(r){
-    var isBest=r===est.best;
+    var isBest=r===est.best,exact=r.feeType==="exact";
+    var breakdown="";
+    if(exact){
+      var pb=r.priceBreakdown||{};
+      var parts=[];
+      if(pb.base!=null&&isFinite(parseFloat(pb.base)))
+        parts.push(peso(parseFloat(pb.base))+" base fare");
+      if(pb.extraMileage!=null&&isFinite(parseFloat(pb.extraMileage)))
+        parts.push(peso(parseFloat(pb.extraMileage))+" distance");
+      if(pb.adminFee!=null&&isFinite(parseFloat(pb.adminFee))&&parseFloat(pb.adminFee)>0)
+        parts.push(peso(parseFloat(pb.adminFee))+" admin fee");
+      breakdown=parts.length?parts.join(" + "):"Exact quote from Lalamove";
+    }else{
+      breakdown=peso(r.base)+" base fare + "+peso(r.distanceCharge)+" distance";
+    }
     return '<div class="estimate-row'+(isBest?" best":"")+'"><div><b>From '+esc(r.origin)+'</b>'+
       (r.address?'<span>'+esc(r.address)+'</span>':"")+
       '<span>'+(est.source==="address"?"":"Approx. ")+r.km.toFixed(1)+' km '+
         (est.source==="address"?"road distance to your address":"to "+esc(est.area))+'</span>'+
-      '<span class="breakdown">'+peso(r.base)+' base fare + '+peso(r.distanceCharge)+' distance</span>'+
-      (isBest?'<span class="best-tag">Lower estimate</span>':"")+
-      '</div><strong>~'+peso(r.fee)+'</strong></div>';
+      '<span class="breakdown">'+breakdown+'</span>'+
+      (isBest?'<span class="best-tag">'+(exact?"Lower fee — ito ang gagamitin":"Lower estimate")+'</span>':"")+
+      '</div><strong>'+(exact?"":"~")+peso(r.fee)+'</strong></div>';
   }).join("");
+}
+/* Heading/tag above the fee rows follow the fee type, so an estimate
+   is never dressed up as an exact Lalamove fee. */
+function renderEstimateChrome(cfg,est){
+  var title=$(cfg.title),tag=$(cfg.tag);
+  if(!title||!tag)return;
+  if(est&&est.feeType==="exact"){
+    title.textContent="Delivery fee (Lalamove)";
+    tag.textContent="Exact quote · Lalamove motorcycle";
+  }else if(est){
+    title.textContent="Estimated delivery fee";
+    tag.textContent="Lalamove motorcycle · estimate only";
+  }else{
+    title.textContent="Delivery fee (Lalamove)";
+    tag.textContent="Lalamove motorcycle";
+  }
 }
 function fetchJson(url){
   var ctrl=window.AbortController?new AbortController():null;
@@ -2303,9 +2345,63 @@ function fetchJson(url){
     return res.json();
   },function(err){if(timer)clearTimeout(timer);throw err});
 }
-/* Geocode the typed address (Nominatim), then road distance from both
-   origins (OSRM). Resolves to an estimate object; rejects on any
-   miss so the caller can fall back to the area picker. */
+/* Lalamove bridge: our Supabase Edge Function holds the API keys in
+   backend secrets and signs requests server-side. Quote needs no
+   auth; place_order / order_status need the staff session token and
+   the function re-checks staff access itself. */
+var LALAMOVE_FN="https://zkwhknlngkikvcxsyuda.supabase.co/functions/v1/lalamove";
+function lalamoveCall(payload,accessToken){
+  var ctrl=window.AbortController?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},20000):null;
+  var headers={"Content-Type":"application/json"};
+  if(accessToken)headers["Authorization"]="Bearer "+accessToken;
+  return fetch(LALAMOVE_FN,{method:"POST",headers:headers,
+    body:JSON.stringify(payload),
+    signal:ctrl?ctrl.signal:undefined}).then(function(res){
+    if(timer)clearTimeout(timer);
+    return res.json().catch(function(){return null}).then(function(data){
+      if(!res.ok||!data||data.error)
+        throw new Error((data&&(data.error||data.message))||("http "+res.status));
+      return data;
+    });
+  },function(err){if(timer)clearTimeout(timer);throw err});
+}
+/* One exact quotation from one origin. Validates the shape we rely
+   on (total, distance, quotation + stop ids) before trusting it. */
+function lalamoveQuote(origin,dropoff){
+  return lalamoveCall({action:"quote",
+    pickup:{lat:origin.lat,lng:origin.lng,address:origin.address},
+    dropoff:{lat:dropoff.lat,lng:dropoff.lng,address:dropoff.address}
+  }).then(function(q){
+    var total=parseFloat(q&&q.total),km=parseFloat(q&&q.distanceKm);
+    if(!q||!q.quotationId||!(total>0)||!(km>0)||
+       !Array.isArray(q.stops)||q.stops.length<2||
+       !q.stops[0].stopId||!q.stops[1].stopId)
+      throw new Error("bad quote");
+    return {origin:origin.name,address:origin.address||"",
+      originLat:origin.lat,originLng:origin.lng,km:km,fee:total,
+      feeType:"exact",env:q.env||null,currency:q.currency||"PHP",
+      quotationId:String(q.quotationId),
+      stopIds:[String(q.stops[0].stopId),String(q.stops[1].stopId)],
+      expiresAt:q.expiresAt||null,
+      priceBreakdown:q.priceBreakdown||null};
+  });
+}
+/* Philippine mobile to E.164 (+63...), as Lalamove requires.
+   Returns "" when the number cannot be a PH mobile. */
+function toE164PH(phone){
+  var d=String(phone||"").replace(/\D/g,"");
+  if(d.indexOf("63")===0&&d.length===12)return "+"+d;
+  if(d.indexOf("0")===0&&d.length===11)return "+63"+d.slice(1);
+  if(d.length===10&&d.charAt(0)==="9")return "+63"+d;
+  return "";
+}
+/* Geocode the typed address (Nominatim), then exact Lalamove quotes
+   from both origins. Both exact fees are shown and the cheaper is
+   selected; if either quote fails (offline, bridge down), fall back
+   to the OSRM road-distance estimate, clearly labeled. Rejects only
+   when the address itself cannot be located/routed, so the caller
+   can offer the area picker. */
 function estimateForAddress(address){
   var geoUrl="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1"+
     "&countrycodes=ph&viewbox=120.85,14.85,121.35,14.30&q="+encodeURIComponent(address);
@@ -2313,27 +2409,37 @@ function estimateForAddress(address){
     if(!hits||!hits.length)throw new Error("not found");
     var lat=parseFloat(hits[0].lat),lng=parseFloat(hits[0].lon);
     if(!(lat>4&&lat<22&&lng>116&&lng<127))throw new Error("out of range");
-    var dest=lng+","+lat;
+    var dropoff={lat:lat,lng:lng,address:address};
+    var matched=hits[0].display_name||"";
     return Promise.all(DISPATCH.map(function(origin){
-      var url="https://router.project-osrm.org/route/v1/driving/"+
-        origin.lng+","+origin.lat+";"+dest+"?overview=false";
-      return fetchJson(url).then(function(data){
-        if(!data||data.code!=="Ok"||!data.routes||!data.routes.length)
-          throw new Error("no route");
-        return estimateResult(origin,Math.max(0.1,data.routes[0].distance/1000));
-      });
+      return lalamoveQuote(origin,dropoff);
     })).then(function(results){
       var est=finishEstimate("your address","address",results);
-      est.matched=hits[0].display_name||"";
+      est.matched=matched;est.dropoff=dropoff;
       return est;
+    }).catch(function(){
+      var dest=lng+","+lat;
+      return Promise.all(DISPATCH.map(function(origin){
+        var url="https://router.project-osrm.org/route/v1/driving/"+
+          origin.lng+","+origin.lat+";"+dest+"?overview=false";
+        return fetchJson(url).then(function(data){
+          if(!data||data.code!=="Ok"||!data.routes||!data.routes.length)
+            throw new Error("no route");
+          return estimateResult(origin,Math.max(0.1,data.routes[0].distance/1000));
+        });
+      })).then(function(results){
+        var est=finishEstimate("your address","address",results);
+        est.matched=matched;est.dropoff=dropoff;est.quoteFailed=true;
+        return est;
+      });
     });
   });
 }
 function setupEstimator(cfg){
   var select=$(cfg.select),box=$(cfg.results),addressEl=$(cfg.address),
       button=$(cfg.button),status=$(cfg.status);
-  var emptyHtml='<p class="estimate-empty">Wala pang estimate — i-compute gamit '+
-    'ang address mo, o pumili ng area sa baba.</p>';
+  var emptyHtml='<p class="estimate-empty">Wala pang delivery fee — i-compute gamit '+
+    'ang address mo, o pumili ng area sa baba para sa estimate.</p>';
   DELIVERY_AREAS.forEach(function(area,i){
     var opt=document.createElement("option");
     opt.value=i;opt.textContent=area.name;select.appendChild(opt);
@@ -2346,12 +2452,14 @@ function setupEstimator(cfg){
     if(select.value===""){
       if(deliveryEstimate[cfg.key]&&deliveryEstimate[cfg.key].source==="area"){
         deliveryEstimate[cfg.key]=null;box.innerHTML=emptyHtml;
+        renderEstimateChrome(cfg,null);
       }
     }else{
       var est=estimateForArea(DELIVERY_AREAS[+select.value]);
       deliveryEstimate[cfg.key]=est;
-      setStatus("");
+      setStatus("Estimate lang ito base sa area mo — i-compute gamit ang complete address para sa exact Lalamove fee.");
       renderEstimate(box,est);
+      renderEstimateChrome(cfg,est);
     }
     if(cfg.onChange)cfg.onChange();
   });
@@ -2361,7 +2469,8 @@ function setupEstimator(cfg){
     if(cur&&cur.source==="address"){
       deliveryEstimate[cfg.key]=null;
       box.innerHTML=emptyHtml;
-      setStatus("Nagbago ang address — i-tap ulit ang Compute delivery estimate.");
+      renderEstimateChrome(cfg,null);
+      setStatus("Nagbago ang address — i-tap ulit ang Compute delivery fee.");
       if(cfg.onChange)cfg.onChange();
     }
   });
@@ -2374,25 +2483,30 @@ function setupEstimator(cfg){
     }
     button.disabled=true;
     button.textContent="Computing…";
-    setStatus("Hinahanap ang address at ang road distance mula sa dalawang location namin…");
+    setStatus("Hinahanap ang address at humihingi ng exact Lalamove quote mula sa dalawang location namin…");
     estimateForAddress(address).then(function(est){
       /* Address may have been edited while computing — don't apply stale. */
       if(addressEl.value.trim()!==address)return;
       deliveryEstimate[cfg.key]=est;
       select.value="";
       renderEstimate(box,est);
-      setStatus(est.matched?"Matched: "+est.matched:"");
+      renderEstimateChrome(cfg,est);
+      setStatus(est.quoteFailed?
+        "Hindi makuha ang exact Lalamove fee ngayon, kaya estimate muna ang nasa total mo. "+
+          (est.matched?"Matched: "+est.matched:""):
+        (est.matched?"Matched: "+est.matched:""));
       if(cfg.onChange)cfg.onChange();
     }).catch(function(){
       if(addressEl.value.trim()!==address)return;
       deliveryEstimate[cfg.key]=null;
       box.innerHTML=emptyHtml;
+      renderEstimateChrome(cfg,null);
       setStatus("Hindi namin mahanap ang exact location ng address na ’yan. "+
         "Pumili na lang ng area sa baba para sa estimate — tuloy pa rin ang order mo.",true);
       if(cfg.onChange)cfg.onChange();
     }).then(function(){
       button.disabled=false;
-      button.textContent="Compute delivery estimate";
+      button.textContent="Compute delivery fee";
     });
   });
 }
@@ -2404,10 +2518,11 @@ function beyondRadius(est){
   return !!est&&est.results.every(function(r){return r.km>deliveryRadiusKm});
 }
 function radiusWarningHTML(est,kind){
+  var nearestKm=Math.min.apply(null,est.results.map(function(r){return r.km}));
   return '<b>Lampas ito sa delivery area namin.</b>'+
     'Hanggang '+deliveryRadiusKm+' km lang mula sa pinakamalapit naming location '+
     'ang delivery namin ngayon, at ang pinakamalapit sa iyo ay '+
-    est.best.km.toFixed(1)+' km. Pwede kang mag-pickup, o i-chat mo kami — '+
+    nearestKm.toFixed(1)+' km. Pwede kang mag-pickup, o i-chat mo kami — '+
     'baka may paraan kami para sa iyo.'+
     '<span class="radius-actions">'+
     (kind==="bulk"&&typeof bulkBooth!=="undefined"&&bulkBooth?"":
@@ -2439,16 +2554,21 @@ document.addEventListener("click",function(e){
   if(e.target.closest("[data-radius-chat]")&&window.__tcsOpenChatPanel)
     window.__tcsOpenChatPanel("member");
 });
-function estimateText(est){
+function estimateText(est,includedInTotal){
+  var where=includedInTotal===false?"charged separately":"included in the total paid";
+  if(est.feeType==="exact")
+    return "Lalamove from "+est.best.origin+" to "+est.area+
+      " ("+est.best.km.toFixed(1)+" km) — delivery fee "+peso(est.best.fee)+
+      " (exact Lalamove quote; "+where+"; tracking link sent once the rider is booked)";
   return "Lalamove from "+est.best.origin+" to "+est.area+
     " ("+est.best.km.toFixed(1)+" km) — estimated delivery fee ~"+peso(est.best.fee)+
     " ("+peso(est.best.base)+" base + "+peso(est.best.distanceCharge)+
-    " distance; estimate included in the total paid; exact fee confirmed before rider booking, final rate in the Lalamove app)";
+    " distance; estimate "+where+"; exact fee confirmed before rider booking, final rate in the Lalamove app)";
 }
 
 /* ---------- Checkout ---------- */
 var cart=[],fulfillMode="delivery",lastOrderText="";
-function peso(n){return "\u20B1"+n.toLocaleString("en-PH")}
+function peso(n){return "\u20B1"+Number(n).toLocaleString("en-PH",{maximumFractionDigits:2})}
 function boxPicked(box){
   return FLAVORS.reduce(function(sum,f){return sum+(box.counts[f.name]||0)},0);
 }
@@ -2563,13 +2683,19 @@ function renderSummary(){
     rows+='<div class="summary-row"><span>Cookies subtotal</span><b>'+
       peso(cartTotal())+'</b></div>';
   var est=deliveryEstimate.order;
+  var exactFee=!!(est&&est.feeType==="exact");
   rows+='<div class="summary-row"><span>'+(fulfillMode==="delivery"?
-    (est?"Estimated delivery fee (from "+est.best.origin+", "+est.best.km.toFixed(1)+" km)":
-      "Lalamove delivery fee — i-compute muna ang estimate sa taas"):"Pickup")+
+    (est?(exactFee?"Delivery fee (Lalamove)":"Estimated delivery fee")+
+      " (from "+est.best.origin+", "+est.best.km.toFixed(1)+" km)":
+      "Delivery fee (Lalamove) — i-compute muna sa taas"):"Pickup")+
     '</span><b>'+(fulfillMode==="delivery"?
-    (est?"~"+peso(est.best.fee):"estimate muna"):peso(0))+'</b></div>';
+    (est?(exactFee?"":"~")+peso(est.best.fee):"compute muna"):peso(0))+'</b></div>';
   if(fulfillMode==="delivery"&&est)
-    rows+='<div class="summary-row"><span style="font-size:12.5px">Estimate lang ang delivery fee — exact fee iko-confirm namin bago i-book ang rider, at ipapadala ang tracking link pag na-book na.</span><b></b></div>';
+    rows+='<div class="summary-row"><span style="font-size:12.5px">'+
+      (exactFee?
+        "Exact Lalamove quote ang delivery fee sa total mo. Ipapadala namin ang tracking link pag na-book na ang rider.":
+        "Estimate lang ang delivery fee — exact fee iko-confirm namin bago i-book ang rider, at ipapadala ang tracking link pag na-book na.")+
+      '</span><b></b></div>';
   var total=orderGrandTotal(),method=paymentMethod(total);
   rows+='<div class="summary-row total"><span>Total to pay'+
     (total?" via "+method.name:"")+'</span><b>'+peso(total)+'</b></div>';
@@ -2634,12 +2760,14 @@ function buildOrderText(ref){
   var method=paymentMethod(orderGrandTotal());
   lines.push("Cookies subtotal: "+peso(cartTotal()));
   if(fulfillMode==="delivery"&&deliveryEstimate.order)
-    lines.push("Estimated delivery fee: ~"+peso(orderDeliveryFee())+
+    lines.push(deliveryEstimate.order.feeType==="exact"?
+      "Delivery fee (Lalamove): "+peso(orderDeliveryFee())+" (exact quote)":
+      "Estimated delivery fee: ~"+peso(orderDeliveryFee())+
       " (exact fee confirmed before rider booking)");
   lines.push("Total paid via "+method.detail+": "+peso(orderGrandTotal()));
   lines.push(method.name+" reference no.: "+$("#ord-gcash-ref").value.trim());
   lines.push(fulfillMode==="delivery"?
-    "Delivery: "+(deliveryEstimate.order?estimateText(deliveryEstimate.order):
+    "Delivery: "+(deliveryEstimate.order?estimateText(deliveryEstimate.order,true):
       "Lalamove (exact fee confirmed before rider booking)"):"Pickup");
   if(fulfillMode==="delivery")lines.push("Address: "+$("#ord-address").value.trim());
   lines.push("Name: "+$("#ord-name").value.trim());
@@ -2660,14 +2788,33 @@ function buildOrderText(ref){
    so an order is never lost silently. */
 function deliveryDetails(mode,address,est){
   if(mode!=="delivery")return {mode:"pickup"};
-  return {mode:"delivery",address:address,
-    origin:est?est.best.origin:null,
-    origin_address:est?est.best.address:null,
-    distance_km:est?Math.round(est.best.km*10)/10:null,
-    estimate_fee:est?est.best.fee:null,
+  var best=est?est.best:null;
+  var exact=!!(est&&est.feeType==="exact");
+  var drop=est&&est.dropoff?est.dropoff:null;
+  var d={mode:"delivery",address:address,
+    delivery_fee:best?best.fee:null,
+    fee_type:est?est.feeType:null,
+    origin:best?best.origin:null,
+    origin_address:best?best.address:null,
+    origin_lat:best&&best.originLat!=null?best.originLat:null,
+    origin_lng:best&&best.originLng!=null?best.originLng:null,
+    distance_km:best?Math.round(best.km*10)/10:null,
+    dropoff:drop?{lat:drop.lat,lng:drop.lng,address:address}:null,
+    dropoff_lat:drop?drop.lat:null,
+    dropoff_lng:drop?drop.lng:null,
+    dropoff_address:address,
+    estimate_fee:est&&!exact?best.fee:null,
     estimate_source:est?est.source:null,
     estimate_area:est?est.area:null,
     radius_km:deliveryRadiusKm,tracking_link:null};
+  if(exact){
+    d.quotationId=best.quotationId||null;
+    d.stopIds=best.stopIds||null;
+    d.expiresAt=best.expiresAt||null;
+    d.lalamove_env=best.env||null;
+    d.currency=best.currency||"PHP";
+  }
+  return d;
 }
 async function submitOrder(payload){
   if(!sb)return {ok:false,error:"no connection"};
@@ -2689,7 +2836,7 @@ $("#place-order").addEventListener("click",async function(){
   if(fulfillMode==="delivery"&&!$("#ord-address").value.trim())
     issues.push("Enter your delivery address.");
   if(fulfillMode==="delivery"&&$("#ord-address").value.trim()&&!deliveryEstimate.order)
-    issues.push("I-compute muna ang delivery estimate (o pumili ng area) — kasama ito sa total na babayaran mo.");
+    issues.push("I-compute muna ang delivery fee (o pumili ng area para sa estimate) — kasama ito sa total na babayaran mo.");
   if(fulfillMode==="delivery"&&beyondRadius(deliveryEstimate.order))
     issues.push("Lampas ang address mo sa delivery area namin (hanggang "+
       deliveryRadiusKm+" km). Pickup na lang, o i-chat mo kami.");
@@ -2856,10 +3003,11 @@ function renderBulkEstimate(){
   var showDelivery=bulkFulfill==="delivery"&&best;
   $("#bulk-delivery-row").classList.toggle("hidden",!showDelivery);
   if(showDelivery){
+    var bulkExact=best.feeType==="exact";
     $("#bulk-delivery-line").textContent=
-      "Estimated delivery fee from "+best.best.origin+", "+
-      best.best.km.toFixed(1)+" km (separate)";
-    $("#bulk-delivery-total").textContent="~"+peso(best.best.fee);
+      (bulkExact?"Delivery fee (Lalamove) from ":"Estimated delivery fee from ")+
+      best.best.origin+", "+best.best.km.toFixed(1)+" km (separate)";
+    $("#bulk-delivery-total").textContent=(bulkExact?"":"~")+peso(best.best.fee);
   }
   $("#bulk-tier-note").textContent=t.total?
     "Your order: "+t.total+" cookies \u2192 S'mores +"+peso(t.extra)+" each":"";
@@ -3006,7 +3154,7 @@ $("#bulk-prepare").addEventListener("click",async function(){
   }
   lines.push(bulkFulfill==="delivery"?
     (bulkBooth?"Delivery / booth setup: ":"Delivery: ")+
-    (deliveryEstimate.bulk?estimateText(deliveryEstimate.bulk):
+    (deliveryEstimate.bulk?estimateText(deliveryEstimate.bulk,false):
       "Lalamove (exact fee confirmed before rider booking)"):"Pickup");
   if(bulkFulfill==="delivery")lines.push((bulkBooth?"Venue address: ":"Address: ")+
     $("#bulk-address").value.trim());
@@ -3079,9 +3227,11 @@ $("#bulk-send-messenger").addEventListener("click",function(){
 });
 setupEstimator({select:"#ord-area",results:"#ord-estimate-results",key:"order",
   address:"#ord-address",button:"#ord-compute-estimate",status:"#ord-estimate-status",
+  title:"#ord-estimate-title",tag:"#ord-estimate-tag",
   onChange:function(){renderSummary();hideConfirm()}});
 setupEstimator({select:"#bulk-area",results:"#bulk-estimate-results",key:"bulk",
   address:"#bulk-address",button:"#bulk-compute-estimate",status:"#bulk-estimate-status",
+  title:"#bulk-estimate-title",tag:"#bulk-estimate-tag",
   onChange:function(){renderBulkEstimate();hideBulkConfirm()}});
 renderBulkEstimate();
 renderCart();
@@ -3525,7 +3675,7 @@ window.__tcsLogEvent("page_open");
         {label:"Plan a bulk order",view:"bulk"});return;
     }
     if(has(q,["deliver","lalamove","shipping","padala","pickup","pick up","saan","location","address","fee","layo","malayo"])){
-      reply("Delivery ay via <b>Lalamove</b> — may <b>estimated fee sa checkout dito sa page, kasama na ito sa total na babayaran mo</b>, at ang exact fee ay iko-confirm namin bago i-book ang rider. Pag na-book na, ipapadala namin ang <b>tracking link</b> mo. Pwede ring <b>pickup</b> sa Metro Manila Hills, Rodriguez, Rizal o sa Empire Hilltop, Payatas B, Quezon City.",
+      reply("Delivery ay via <b>Lalamove</b> — may <b>delivery fee sa checkout dito sa page, kasama na ito sa total na babayaran mo</b> — exact Lalamove quote pag nakuha ito mula sa address mo, estimate naman (may malinaw na label) kung hindi. Pag na-book na, ipapadala namin ang <b>tracking link</b> mo. Pwede ring <b>pickup</b> sa Metro Manila Hills, Rodriguez, Rizal o sa Empire Hilltop, Payatas B, Quezon City.",
         {label:"Order dito sa page",view:"order"});return;
     }
     if(has(q,["stamp","loyalty","reward","free box","libre","member","join","card"])){
@@ -3631,7 +3781,7 @@ window.__tcsLogEvent("page_open");
     "faq-price":"Box of 4 ₱249 · Box of 6 ₱349 · Full Band (all 6 flavors) ₱379 · Box of 8 ₱449 · Box of 12 ₱649. S'mores is +₱15 per piece. You pick the flavors for every box!",
     "faq-order":"Order on our page (pick your box + flavors), pay first, then send your order here on Messenger so we can confirm. Or message us here directly with your box size, flavors, name, delivery address, and date.",
     "faq-flavors":"Ultimate Classic, Nutty Chocolate, Sea Salt Dark Chocolate, Cookie Oats, Red Velvet, and S'mores. Full Band is all 6 flavors in one box for ₱379.",
-    "faq-delivery":"Pay first — QR Ph for ₱499 and below, GCash for ₱500 and up; please send your payment reference. Delivery is via Lalamove — the estimated fee is included in your checkout total, the exact fee is confirmed before we book your rider, and we send you the tracking link once booked. Pickup: Metro Manila Hills, Rodriguez, Rizal or Empire Hilltop, Payatas B, Quezon City.",
+    "faq-delivery":"Pay first — QR Ph for ₱499 and below, GCash for ₱500 and up; please send your payment reference. Delivery is via Lalamove — the delivery fee is included in your checkout total — an exact Lalamove quote when we can get one from your address, otherwise a clearly labeled estimate — and we send you the tracking link once booked. Pickup: Metro Manila Hills, Rodriguez, Rizal or Empire Hilltop, Payatas B, Quezon City.",
     "faq-loyalty":"1 stamp per box. Buy 5 boxes in total and your 6th order comes with a FREE Box of 4 (classic flavors). Join free with your email on our page.",
     "faq-bulk":"Bulk cookies are ₱55 each (S'mores surcharge depends on quantity). You can add a serving booth for ₱3,500 — 2–3 staff for 3 hours. For event packages, message us your date, venue, and guest count for a quote."
   };
@@ -3990,14 +4140,17 @@ window.__tcsLogEvent("page_open");
 <script>
 /* ===== Orders inbox (staff) + My orders (member) + rider booking =====
    Orders land in the `orders` table from checkout (anyone may insert;
-   staff read/update here). Lalamove API is NOT connected yet — no
-   Partner Portal keys — so rider booking is manual for now: copy the
-   booking details into the Lalamove app, paste the tracking link
-   back here, and it is saved on the order and sent to the member's
-   chat thread. When API keys arrive, the same area is where the
-   one-tap auto-book will plug in. */
+   staff read/update here). Rider booking is one tap through the
+   Lalamove bridge Edge Function: a fresh quotation from the order's
+   origin to the customer's stored coordinates, then place_order
+   with the staff session token (the function re-checks staff
+   access). The tracking link is saved on the order and sent to the
+   member's chat thread. Manual copy/paste into the Lalamove app
+   stays below as fallback. */
 (function(){
   var orders=[],ordersReady=null,openOrderId=null,actionBusy=false;
+  /* Env from the latest bridge response per order (sandbox label). */
+  var lalamoveEnvByOrder={};
   var STATUS={
     pending:"Pending — verify payment",
     confirmed:"Confirmed",
@@ -4016,6 +4169,63 @@ window.__tcsLogEvent("page_open");
   function trackingLink(o){var d=details(o);
     var link=d.tracking_link||(d.delivery&&d.delivery.tracking_link)||"";
     return /^https:\/\/[^\s]+$/i.test(link)?link:""}
+  function orderEnv(o){var d=details(o);
+    return lalamoveEnvByOrder[String(o.id)]||d.lalamove_env||
+      (d.delivery&&d.delivery.lalamove_env)||null}
+  function originForOrder(o){
+    var del=details(o).delivery||{};
+    if(del.origin_lat!=null&&del.origin_lng!=null)
+      return {name:del.origin||"The Cookie Session",
+        address:del.origin_address||del.origin||"The Cookie Session",
+        lat:parseFloat(del.origin_lat),lng:parseFloat(del.origin_lng)};
+    for(var i=0;i<DISPATCH.length;i++)
+      if(DISPATCH[i].name===del.origin||DISPATCH[i].address===del.origin_address)
+        return DISPATCH[i];
+    return null;
+  }
+  function dropoffForOrder(o){
+    var del=details(o).delivery||{};
+    var lat=del.dropoff_lat!=null?del.dropoff_lat:
+      (del.dropoff?del.dropoff.lat:null);
+    var lng=del.dropoff_lng!=null?del.dropoff_lng:
+      (del.dropoff?del.dropoff.lng:null);
+    if(lat==null||lng==null||!del.address)return null;
+    lat=parseFloat(lat);lng=parseFloat(lng);
+    if(!isFinite(lat)||!isFinite(lng))return null;
+    return {lat:lat,lng:lng,address:del.dropoff_address||del.address};
+  }
+  function parseBookedFee(price,fallback){
+    var v=null;
+    if(typeof price==="number")v=price;
+    else if(typeof price==="string")v=parseFloat(price);
+    else if(price&&typeof price==="object")
+      v=parseFloat(price.total!=null?price.total:price.amount);
+    return isFinite(v)&&v>0?v:fallback;
+  }
+  async function staffAccessToken(){
+    if(!sb)throw new Error("no connection");
+    var res=await sb.auth.getSession();
+    var token=res&&res.data&&res.data.session&&
+      res.data.session.access_token;
+    if(!token)throw new Error("staff session expired");
+    return token;
+  }
+  async function sendTrackingToMember(o,link){
+    if(!o.member_code)
+      return " Guest order ito — i-send ang link sa customer via Messenger/text.";
+    try{
+      var pr=await sb.from("profiles").select("id")
+        .eq("member_code",o.member_code).maybeSingle();
+      if(pr.error||!pr.data)throw new Error("member not found");
+      var mr=await sb.from("messages").insert({member_id:pr.data.id,
+        sender:"staff",
+        body:"Na-book na ang rider mo! Track here: "+link});
+      if(mr.error)throw mr.error;
+      return " Na-send na rin ito sa member chat ng customer.";
+    }catch(e){
+      return " Hindi na-send sa member chat — i-send mo na lang ang link via Messenger/text.";
+    }
+  }
   function fmtWhen(iso){
     try{return new Date(iso).toLocaleString("en-PH",
       {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return ""}
@@ -4049,9 +4259,16 @@ window.__tcsLogEvent("page_open");
     var lines=["Lalamove delivery to: "+(del.address||"—")];
     if(del.origin)lines.push("From: "+del.origin+
       (del.distance_km!=null?" ("+del.distance_km+" km)":""));
-    if(del.estimate_fee!=null)
-      lines.push("Estimated fee (in total): ~"+peso(del.estimate_fee)+
+    if(del.fee_type==="exact"&&del.delivery_fee!=null)
+      lines.push("Delivery fee (Lalamove, exact quote): "+peso(del.delivery_fee));
+    else if(del.estimate_fee!=null)
+      lines.push("Estimated fee: ~"+peso(del.estimate_fee)+
         " — exact fee confirmed before booking");
+    else if(del.delivery_fee!=null)
+      lines.push("Delivery fee: "+peso(del.delivery_fee));
+    if(d.lalamove_status)
+      lines.push("Lalamove status: "+d.lalamove_status+
+        (d.booked_fee!=null?" · Booked fee: "+peso(d.booked_fee):""));
     return lines.join("\n");
   }
   function orderHeadline(o){
@@ -4098,7 +4315,7 @@ window.__tcsLogEvent("page_open");
       "Receiver: "+(o.customer_name||"")+" · "+(o.phone||""),
       "Items: "+orderHeadline(o),
       itemsText(o),
-      "Note: Cookies — please handle with care. Exact delivery fee to confirm in app."
+      "Note: Cookies — please handle with care."
     ].join("\n");
   }
   function renderOrderDetail(){
@@ -4121,11 +4338,37 @@ window.__tcsLogEvent("page_open");
       actions+='<button type="button" class="btn ghost" data-order-action="cancel">Cancel order</button>';
     var rider="";
     if(isDelivery(o)&&(o.status==="confirmed"||o.status==="done")){
+      var env=orderEnv(o),bookedId=d.lalamove_order_id||null;
+      var canBook=!!(originForOrder(o)&&dropoffForOrder(o));
       rider='<div class="rider-box"><h4>Book rider</h4>'+
-        '<p><b>Lalamove API hindi pa connected</b> — manual booking muna. '+
-        'I-copy ang booking details, i-paste sa Lalamove app, tapos i-paste dito ang tracking link. '+
-        (o.member_code?"Automatic itong mase-send sa member chat ng customer.":
-          "Guest order ito, kaya i-send ang tracking link sa customer via Messenger/text.")+'</p>'+
+        (env==="sandbox"?
+          '<p class="sandbox-note">Sandbox mode — test booking, walang totoong rider</p>':"")+
+        (bookedId?
+          '<div class="rider-status"><b>Lalamove status:</b> '+
+            esc(d.lalamove_status||"Booked")+
+            (d.booked_fee!=null?'<br><b>Booked fee:</b> '+peso(d.booked_fee):"")+
+            '<br><b>Lalamove order:</b> '+esc(bookedId)+
+            (link?'<br><a href="'+esc(link)+'" target="_blank" rel="noopener" '+
+              'style="font-weight:800">Open tracking link</a>':"")+
+            '<div class="order-actions">'+
+            '<button type="button" class="btn ghost" data-order-action="refresh-lalamove">Refresh status</button>'+
+            '</div></div>'
+          :
+          '<p>Isang pindot: kukuha ng fresh Lalamove quote mula sa '+
+            esc((originForOrder(o)||{}).name||"location namin")+
+            ' papunta sa customer, tapos ibo-book ang rider. '+
+            (o.member_code?"Automatic na mase-send ang tracking link sa member chat ng customer.":
+              "Guest order ito, kaya i-send ang tracking link sa customer via Messenger/text.")+
+            '</p>'+
+            (canBook?
+              '<div class="order-actions">'+
+              '<button type="button" class="btn primary" data-order-action="book-lalamove">Book Lalamove rider</button></div>'
+              :
+              '<p><b>Walang naka-save na coordinates ang order na ito</b> '+
+              '(luma o area estimate lang), kaya hindi pa kaya ang one-tap booking — '+
+              'gamitin ang manual fallback sa baba.</p>'))+
+        '<div class="manual-fallback"><h5>Manual fallback</h5>'+
+        '<p>I-copy ang booking details, i-paste sa Lalamove app, tapos i-paste dito ang tracking link.</p>'+
         '<div class="order-actions">'+
         '<button type="button" class="btn gold" data-order-action="copy-booking">Copy booking details for Lalamove app</button></div>'+
         '<label class="lbl" for="tracking-input">Rider tracking link</label>'+
@@ -4135,12 +4378,14 @@ window.__tcsLogEvent("page_open");
         '<button type="button" class="btn primary" data-order-action="save-tracking">'+
         (link?"Update tracking link":"Save tracking link"+(o.member_code?" + send to member chat":""))+
         '</button></div>'+
-        (link?'<p>Current: <a href="'+esc(link)+'" target="_blank" rel="noopener" style="font-weight:800">Open tracking link</a></p>':"")+
-        '</div>';
+        (link&&!bookedId?'<p>Current: <a href="'+esc(link)+'" target="_blank" rel="noopener" style="font-weight:800">Open tracking link</a></p>':"")+
+        '</div></div>';
     }else if(isDelivery(o)&&o.status==="pending"){
       rider='<div class="rider-box"><h4>Book rider</h4>'+
-        '<p>I-confirm muna ang payment — pagkatapos, dito lalabas ang booking details at tracking link field. '+
-        'Lalamove API hindi pa connected, kaya manual booking muna sa app.</p></div>';
+        (orderEnv(o)==="sandbox"?
+          '<p class="sandbox-note">Sandbox mode — test booking, walang totoong rider</p>':"")+
+        '<p>I-confirm muna ang payment — pagkatapos, dito lalabas ang one-tap '+
+        '<b>Book Lalamove rider</b> button at ang manual fallback.</p></div>';
     }
     box.innerHTML=
       '<h4>'+esc(o.customer_name||"Customer")+' · '+esc(orderRef(o))+'</h4>'+
@@ -4258,6 +4503,98 @@ window.__tcsLogEvent("page_open");
         if(cancelled)mergeOrder(cancelled);
         renderOrdersList();renderOrderDetail();
         showMsg("#order-action-msg","Order cancelled.","ok");
+      }else if(action==="book-lalamove"){
+        var bd=details(o);
+        if(bd.lalamove_order_id){
+          showMsg("#order-action-msg",
+            "Na-book na ang rider para sa order na ito — gamitin ang Refresh status.","err");
+          return;
+        }
+        var origin=originForOrder(o),dropoff=dropoffForOrder(o);
+        if(!origin||!dropoff){
+          showMsg("#order-action-msg",
+            "Walang naka-save na coordinates ang order na ito — gamitin ang manual fallback sa baba.","err");
+          return;
+        }
+        var recipientPhone=toE164PH(o.phone);
+        if(!recipientPhone){
+          showMsg("#order-action-msg",
+            "Hindi valid na PH mobile ang number ng customer ("+(o.phone||"—")+
+            ") — i-check muna, o gamitin ang manual fallback.","err");
+          return;
+        }
+        btn.textContent="Booking rider…";
+        /* Fresh quotation first — checkout quotes expire. */
+        var quote=await lalamoveQuote(origin,dropoff);
+        if(quote.env)lalamoveEnvByOrder[String(o.id)]=quote.env;
+        var token=await staffAccessToken();
+        var placed=await lalamoveCall({action:"place_order",
+          quotationId:quote.quotationId,
+          sender:{stopId:quote.stopIds[0],
+            name:"The Cookie Session",phone:"+639760653618"},
+          recipient:{stopId:quote.stopIds[1],
+            name:o.customer_name||"Customer",phone:recipientPhone,
+            remarks:"The Cookie Session "+orderRef(o)+" — "+
+              orderHeadline(o)+". Cookies, please handle with care."+
+              (bd.notes?" "+bd.notes:"")}
+        },token);
+        if(!placed||!placed.orderId)
+          throw new Error("place_order returned no orderId");
+        if(placed.env)lalamoveEnvByOrder[String(o.id)]=placed.env;
+        var bookedLink=/^https:\/\/[^\s]+$/i.test(placed.shareLink||"")?
+          placed.shareLink:"";
+        var nd2=Object.assign({},bd,{
+          lalamove_order_id:String(placed.orderId),
+          tracking_link:bookedLink||bd.tracking_link||null,
+          lalamove_status:placed.status||"Booked",
+          booked_fee:parseBookedFee(placed.price,quote.fee),
+          lalamove_env:placed.env||quote.env||null,
+          rider_booked_at:new Date().toISOString(),
+          delivery:Object.assign({},bd.delivery||{},
+            {tracking_link:bookedLink||null})});
+        var saveNote="";
+        try{
+          var saved2=await updateOrder(o,{details:nd2});
+          mergeOrder(saved2||Object.assign({},o,{details:nd2}));
+        }catch(e){
+          mergeOrder(Object.assign({},o,{details:nd2}));
+          saveNote=" Na-book ang rider pero hindi na-save sa order — "+
+            "i-save ang tracking link gamit ang manual fallback sa baba.";
+        }
+        var chatNote2=bookedLink?await sendTrackingToMember(o,bookedLink):"";
+        renderOrdersList();renderOrderDetail();
+        showMsg("#order-action-msg",
+          (placed.env==="sandbox"||quote.env==="sandbox"?
+            "Sandbox mode — test booking, walang totoong rider. ":"")+
+          "Rider booked. Status: "+(placed.status||"Booked")+
+          " · Fee: "+peso(nd2.booked_fee)+"."+chatNote2+saveNote,
+          saveNote?"err":"ok");
+        toast("Rider booked");
+      }else if(action==="refresh-lalamove"){
+        var rd=details(o);
+        if(!rd.lalamove_order_id)return;
+        btn.textContent="Checking…";
+        var token2=await staffAccessToken();
+        var st=await lalamoveCall({action:"order_status",
+          orderId:rd.lalamove_order_id},token2);
+        if(st&&st.env)lalamoveEnvByOrder[String(o.id)]=st.env;
+        var freshLink=/^https:\/\/[^\s]+$/i.test((st&&st.shareLink)||"")?
+          st.shareLink:(rd.tracking_link||null);
+        var nd3=Object.assign({},rd,{
+          lalamove_status:(st&&st.status)||rd.lalamove_status||null,
+          tracking_link:freshLink,
+          lalamove_env:(st&&st.env)||rd.lalamove_env||null,
+          delivery:Object.assign({},rd.delivery||{},
+            {tracking_link:freshLink})});
+        try{
+          var saved3=await updateOrder(o,{details:nd3});
+          mergeOrder(saved3||Object.assign({},o,{details:nd3}));
+        }catch(e){
+          mergeOrder(Object.assign({},o,{details:nd3}));
+        }
+        renderOrdersList();renderOrderDetail();
+        showMsg("#order-action-msg",
+          "Lalamove status: "+(nd3.lalamove_status||"—")+".","ok");
       }else if(action==="save-tracking"){
         var input=$("#tracking-input"),link=input.value.trim();
         if(!/^https:\/\/[^\s]+\.[^\s]+$/i.test(link)){
@@ -4267,26 +4604,11 @@ window.__tcsLogEvent("page_open");
         }
         var d=details(o);
         var nd=Object.assign({},d,{tracking_link:link,
-          rider_booked_at:new Date().toISOString()});
+          rider_booked_at:new Date().toISOString(),
+          delivery:Object.assign({},d.delivery||{},{tracking_link:link})});
         var saved=await updateOrder(o,{details:nd});
         mergeOrder(saved||Object.assign({},o,{details:nd}));
-        var chatNote="";
-        if(o.member_code){
-          try{
-            var pr=await sb.from("profiles").select("id")
-              .eq("member_code",o.member_code).maybeSingle();
-            if(pr.error||!pr.data)throw new Error("member not found");
-            var mr=await sb.from("messages").insert({member_id:pr.data.id,
-              sender:"staff",
-              body:"Na-book na ang rider mo! Track here: "+link});
-            if(mr.error)throw mr.error;
-            chatNote=" Na-send na rin ito sa member chat ng customer.";
-          }catch(e){
-            chatNote=" Hindi na-send sa member chat — i-send mo na lang ang link via Messenger/text.";
-          }
-        }else{
-          chatNote=" Guest order ito — i-send ang link sa customer via Messenger/text.";
-        }
+        var chatNote=await sendTrackingToMember(o,link);
         renderOrdersList();renderOrderDetail();
         showMsg("#order-action-msg","Tracking link saved."+chatNote,"ok");
         toast("Tracking link saved");
@@ -4294,7 +4616,11 @@ window.__tcsLogEvent("page_open");
     }catch(e){
       renderOrdersList();renderOrderDetail();
       showMsg("#order-action-msg",
-        "Hindi na-save ang update — i-check ang connection at subukan ulit.","err");
+        action==="book-lalamove"?
+          "Hindi na-book ang rider — i-check ang connection at subukan ulit, o gamitin ang manual fallback sa baba. Walang na-charge na booking mula sa page.":
+        action==="refresh-lalamove"?
+          "Hindi makuha ang Lalamove status ngayon — subukan ulit mamaya.":
+          "Hindi na-save ang update — i-check ang connection at subukan ulit.","err");
     }finally{
       actionBusy=false;
       if(btn&&document.body.contains(btn)){
@@ -4342,6 +4668,8 @@ window.__tcsLogEvent("page_open");
           (isDelivery(o)?"Lalamove delivery":"Pickup")+'</span>'+
           '<span class="status-pill '+esc(o.status)+'">'+
           esc(STATUS_MEMBER[o.status]||o.status)+'</span>'+
+          (details(o).lalamove_status?
+            '<span>Rider status: '+esc(details(o).lalamove_status)+'</span>':"")+
           (link?'<a class="btn primary" href="'+esc(link)+
             '" target="_blank" rel="noopener">Track your rider</a>':
             (isDelivery(o)&&o.status==="confirmed"?
