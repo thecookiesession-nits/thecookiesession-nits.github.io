@@ -1174,19 +1174,6 @@ body[data-theme="midnight"] .chat-head{background:linear-gradient(140deg,#101736
       <div class="form-msg" id="auth-msg" role="status" style="margin-top:12px"></div>
     </div>
 
-    <section class="card" id="chat-entry-card">
-      <h2 style="font-size:24px">Chat with TCS</h2>
-      <p style="color:var(--muted);margin:8px 0 0">May tanong tungkol sa order mo, sa stamps mo, o kahit anong cookie concern? Dito ka mag-message — diretso ito sa team ng The Cookie Session, at dito rin kami sasagot. Pwede mo rin itong buksan kahit saan sa page: pindutin ang &ldquo;Tanong? Chat tayo&rdquo; button.</p>
-      <div id="chat-entry-guest">
-        <p style="color:var(--muted);margin:10px 0 0">Para sa members lang ang chat dito sa page, para iwas spam. Libre ang pag-join — email lang, walang password. Pag naka-sign in ka na, dito na tayo mag-usap.</p>
-        <button class="btn primary" id="chat-join-btn" type="button" style="width:100%;margin-top:14px">Join free / Sign in to chat</button>
-      </div>
-      <div id="chat-entry-member" class="hidden">
-        <button class="btn primary" id="chat-open-member-btn" type="button" style="width:100%;margin-top:14px">Open chat<span class="unread-badge on-dark hidden" id="chat-entry-badge"></span></button>
-        <p class="tchat-note">Karaniwang sumasagot kami habang bukas ang shop. Walang notification ang chat na ito — balikan mo lang dito ang sagot namin. Kung urgent, mas mabilis kami sa <a href="https://m.me/TheCookieSession" target="_blank" rel="noopener">Messenger</a>.</p>
-      </div>
-    </section>
-
     <section class="card" id="vouchers-card">
       <h2 style="font-size:24px">Your FREE Box of 4 vouchers</h2>
       <p style="color:var(--muted);margin:8px 0 0" id="vouchers-empty">Every 5 stamps automatically becomes a voucher for a FREE Box of 4 (classic flavors only). Claim it on your next order — show it to staff, or mention it in your order notes, and pick your 4 classic flavors.</p>
@@ -3432,7 +3419,6 @@ window.__tcsLogEvent("page_open");
   }
   function memberBadge(n){
     window.__tcsMemberUnread=n>0?n:0;
-    setBadge($("#chat-entry-badge"),n);
     setBadge($("#chat-fab-badge"),n);
     setBadge($("#chat-tab-badge"),n);
   }
@@ -3447,12 +3433,6 @@ window.__tcsLogEvent("page_open");
   }
 
   /* ---------- member side ---------- */
-  function renderChatEntry(){
-    var guest=!currentUser;
-    $("#chat-entry-guest").classList.toggle("hidden",!guest);
-    $("#chat-entry-member").classList.toggle("hidden",guest);
-    if(guest)memberBadge(0);
-  }
   function renderChatState(){
     var guest=!currentUser,setup=!guest&&chatReady!==true;
     $("#tchat-guest").classList.toggle("hidden",!guest);
@@ -3559,12 +3539,6 @@ window.__tcsLogEvent("page_open");
   document.addEventListener("click",function(e){
     if(e.target.closest('[data-go="dashboard"]')&&isStaff)loadInbox();
   });
-  function openPanelMember(){
-    if(window.__tcsOpenChatPanel)window.__tcsOpenChatPanel("member");
-  }
-  /* Rewards card is a secondary entry into the same panel/thread */
-  $("#chat-join-btn").addEventListener("click",openPanelMember);
-  $("#chat-open-member-btn").addEventListener("click",openPanelMember);
   /* guest prompt inside the panel -> Rewards sign-in form */
   $("#tchat-join-btn").addEventListener("click",function(){
     if(window.__tcsCloseChatPanel)window.__tcsCloseChatPanel();
@@ -3734,7 +3708,6 @@ window.__tcsLogEvent("page_open");
   var origStaffChanged=window.__tcsStaffChanged;
   window.__tcsStaffChanged=function(staff){
     if(origStaffChanged)origStaffChanged(staff);
-    renderChatEntry();
     if(currentUser){
       refreshMemberUnread();
       if(isStaff){loadInbox();startPoll()}
@@ -3743,7 +3716,7 @@ window.__tcsLogEvent("page_open");
       staffOpenId=null;chatReady=null;memberThread=[];
     }
   };
-  renderChatEntry();renderChatState();
+  renderChatState();
 })();
 </script>
 <script>
